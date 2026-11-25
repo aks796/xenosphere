@@ -139,7 +139,7 @@ cp -pR '{source}/nx/include' '{source}/nx/lib' '{sdk}/'
 cp -pR '{source}/nx/external/bsd/include/.' '{sdk}/include/'
 cp -p '{source}/nx/switch_rules' '{source}/nx/switch.ld' '{source}/nx/switch.specs' '{source}/nx/default_icon.jpg' '{sdk}/'""")
     run(['git', 'worktree', 'remove', '--force', source], cwd=clone)  # the SDK is all that is needed now
-    return sdk, sha
+    return sdk, label
 
 
 def image():
