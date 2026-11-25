@@ -154,13 +154,24 @@ def image():
     return 'devkitpro/devkita64:latest'
 
 
-def docker(script, mounts=()):
+def docker(script, mounts=(), binds=(), workdir=ROOT):
+    """mounts: host paths, seen at the same path inside. binds: (host path, path inside)."""
     paths = sorted({ROOT, *mounts})
     cmd = ['docker', 'run', '--rm']
     for path in paths:
         cmd += ['-v', f'{path}:{path}']
-    cmd += ['-w', ROOT, image(), 'bash', '-lc', "set -e; git config --global --add safe.directory '*'\n" + script]
+    for host, inside in binds:
+        cmd += ['-v', f'{host}:{inside}']
+    cmd += ['-w', workdir, image(), 'bash', '-lc', "set -e; git config --global --add safe.directory '*'\n" + script]
     run(cmd)
+
+
+# Atmosphère, Horizon-OC and libnx are compiled from these paths inside the container
+# (the trees are bound there): asserts keep source paths (__FILE__) in the Loader, so
+# the builder's own location (a home folder) stays out of the binaries, and a release
+# builds to the same bytes wherever the builder is. Git still works in the trees, as
+# the Atmosphère repository is mounted at its own path too.
+IN_AMS, IN_HOC, IN_LIBNX = '/atmosphere', '/horizon-oc', '/libnx'
 
 
 def release_docker_files():
@@ -237,9 +248,10 @@ def hoc_loader(tree, version, hoc_tag, patches, sdk, base):
             if touched:
                 run(['git', 'apply', '-3', '--include=stratosphere/loader/*', patch], cwd=hoc_tree)
         open(ready, 'w').close()
-    docker(f"""export LIBNX='{sdk}'
-make -s -C '{hoc_tree}/stratosphere/loader' -j{JOBS} ATMOSPHERE_LIBRARIES_DIR='{tree}/libraries' 2>&1 | grep -E ' error|built' || true
-test -f '{hoc_tree}/stratosphere/loader/out/{RELEASE}/loader.kip'""")
+    docker(f"""export LIBNX='{IN_LIBNX}'
+make -s -C '{IN_HOC}/stratosphere/loader' -j{JOBS} ATMOSPHERE_LIBRARIES_DIR='{IN_AMS}/libraries' 2>&1 | grep -E ' error|built' || true
+test -f '{IN_HOC}/stratosphere/loader/out/{RELEASE}/loader.kip'""", mounts=[ams_repo()],
+           binds=[(tree, IN_AMS), (hoc_tree, IN_HOC), (sdk, IN_LIBNX)], workdir=IN_HOC)
     return os.path.join(hoc_tree, 'stratosphere', 'loader', 'out', RELEASE, 'loader.kip')
 
 
@@ -266,11 +278,12 @@ def main():
     sdk, libnx_sha = libnx_sdk(base_date)
 
     log(f'building mesosphere and the Loader for {args.ams} (libnx {libnx_sha}, {image()})')
-    docker(f"""export LIBNX='{sdk}'
-make -s -C '{tree}/mesosphere' -j{JOBS} 2>&1 | grep -E ' error|Built' || true
-make -s -C '{tree}/stratosphere/loader' -j{JOBS} 2>&1 | grep -E ' error|built' || true
-test -f '{tree}/mesosphere/out/{RELEASE}/mesosphere.bin'
-test -f '{tree}/stratosphere/loader/out/{RELEASE}/loader.kip'""", mounts=[repo])
+    docker(f"""export LIBNX='{IN_LIBNX}'
+make -s -C '{IN_AMS}/mesosphere' -j{JOBS} 2>&1 | grep -E ' error|Built' || true
+make -s -C '{IN_AMS}/stratosphere/loader' -j{JOBS} 2>&1 | grep -E ' error|built' || true
+test -f '{IN_AMS}/mesosphere/out/{RELEASE}/mesosphere.bin'
+test -f '{IN_AMS}/stratosphere/loader/out/{RELEASE}/loader.kip'""", mounts=[repo],
+           binds=[(tree, IN_AMS), (sdk, IN_LIBNX)], workdir=IN_AMS)
     kernel = os.path.join(tree, 'mesosphere', 'out', RELEASE, 'mesosphere.bin')
     loader = os.path.join(tree, 'stratosphere', 'loader', 'out', RELEASE, 'loader.kip')
 

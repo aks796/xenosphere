@@ -103,6 +103,11 @@ with) does not compile with devkitA64 r29.1 or newer, whose newlib lock no
 longer has `thread_tag`; the builder puts libnx's own change for that
 (a70e0f01, with its fix 7644c9b2) on such a libnx, and `BUILD.txt` says so.
 
+Inside the container the trees are compiled at `/atmosphere`, `/horizon-oc`
+and `/libnx`, so the paths that asserts leave in the Loader do not name the
+folder the builder is in, and a release builds to the same bytes on any
+machine with the same image.
+
 On a Mac, Docker Desktop's VM keeps files it saw through the shared folder
 open after they are deleted, so each removed build tree would keep its ~2 GB.
 After a build the builder drops the VM's file cache (a privileged container
