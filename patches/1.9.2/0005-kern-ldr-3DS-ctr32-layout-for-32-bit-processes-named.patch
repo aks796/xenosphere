@@ -1,7 +1,7 @@
-From d9c0916fce5082d266b47a0ba03d73581a5dbfb6 Mon Sep 17 00:00:00 2001
+From ae54e0c3aad9f73d6b7b0f66297139d63b59d1a2 Mon Sep 17 00:00:00 2001
 From: aks796 <279920422+aks796@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 03:21:34 -0800
-Subject: [PATCH 5/5] kern, ldr: 3DS (ctr32) layout for 32-bit processes named
+Subject: [PATCH 5/6] kern, ldr: 3DS (ctr32) layout for 32-bit processes named
  ctr32*
 
 From Dekopon-32's ctr-layout work on 1.11.1 (with its physical-memory and

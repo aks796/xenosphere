@@ -1,7 +1,7 @@
-From 6f33f594d795007715e134a9d66dba33853de165 Mon Sep 17 00:00:00 2001
+From 486813a08d4c1204af6cc87e96970599e898adf8 Mon Sep 17 00:00:00 2001
 From: aks796 <279920422+aks796@users.noreply.github.com>
 Date: Mon, 5 Oct 2026 14:51:14 -0700
-Subject: [PATCH 4/5] kern: constant-initialize m_vita_layout
+Subject: [PATCH 4/6] kern: constant-initialize m_vita_layout
 
 The supervisor page table is constinit; without the member in the
 ConstantInitialize constructor GCC rejects it when mesosphere is built

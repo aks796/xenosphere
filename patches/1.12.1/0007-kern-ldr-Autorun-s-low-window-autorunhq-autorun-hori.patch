@@ -1,7 +1,7 @@
-From dbcbcaab22d122d9c8892ea540778e715590893a Mon Sep 17 00:00:00 2001
+From 15dc16fbd14fd89b0916210168233cc7e1ff4061 Mon Sep 17 00:00:00 2001
 From: aks796 <279920422+aks796@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 03:08:59 -0800
-Subject: [PATCH 7/7] kern, ldr: Autorun's low window (autorunhq/autorun
+Subject: [PATCH 7/8] kern, ldr: Autorun's low window (autorunhq/autorun
  horizon-wine/mesosphere/low-window.patch, LGPL/GPL-2.0)
 
 Autorun's patch for Atmosphere 1.12.1, unchanged except where it meets the

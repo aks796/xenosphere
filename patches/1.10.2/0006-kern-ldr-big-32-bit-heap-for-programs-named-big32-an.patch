@@ -1,0 +1,90 @@
+From efd943d20da916a4f4457e1cca3b57b8cb7d19ed Mon Sep 17 00:00:00 2001
+From: aks796 <279920422+aks796@users.noreply.github.com>
+Date: Wed, 25 Nov 2026 04:20:37 -0800
+Subject: [PATCH 6/6] kern, ldr: big 32-bit heap for programs named big32*
+ (android32's ARMv7 ports)
+
+Laid out as a Vita-layout process, but the heap region runs from 0x18000000
+to the alias region at 0xC0000000 (2688 MiB): no guest window is kept free.
+---
+ .../include/mesosphere/kern_k_page_table_base.hpp        | 9 +++++++++
+ .../libmesosphere/source/kern_k_page_table_base.cpp      | 4 ++++
+ libraries/libmesosphere/source/kern_k_process.cpp        | 4 ++++
+ stratosphere/loader/source/ldr_process_creation.cpp      | 3 ++-
+ 4 files changed, 19 insertions(+), 1 deletion(-)
+
+diff --git a/libraries/libmesosphere/include/mesosphere/kern_k_page_table_base.hpp b/libraries/libmesosphere/include/mesosphere/kern_k_page_table_base.hpp
+index 53cdb15e2..d90b2dc38 100644
+--- a/libraries/libmesosphere/include/mesosphere/kern_k_page_table_base.hpp
++++ b/libraries/libmesosphere/include/mesosphere/kern_k_page_table_base.hpp
+@@ -60,6 +60,15 @@ namespace ams::kern {
+      * 382 MiB) and start of the heap region, which then reaches 0x80000000 (1664 MiB). */
+     constexpr inline uintptr_t VitaLayoutCodeRegionEnd = 0x18000000;
+ 
++    /* Big 32-bit heap ("big32"): set, with the Vita flag, on a 32-bit process whose name starts
++     * with "big32" (android32's ARMv7 ports, which draw their GPU memory from their heap too).
++     * It is laid out as a Vita-layout process, except that the heap region runs on from
++     * VitaLayoutCodeRegionEnd to the start of the alias region, 0xC0000000 (2688 MiB), as no
++     * guest window is kept free. Kernel-internal, like the Vita flag. */
++    constexpr inline u32 CreateProcessFlagInternal_Big32Layout = (1u << 29);
++    static_assert((ams::svc::CreateProcessFlag_All & CreateProcessFlagInternal_Big32Layout) == 0);
++    static_assert(CreateProcessFlagInternal_Big32Layout != CreateProcessFlagInternal_VitaLayout);
++
+     /* 3DS ("ctr") layout: set by KProcess::Initialize on a 32-bit process whose name starts with
+      * "ctr32" (Dekopon-32, which runs Nintendo 3DS code natively at the 3DS's own addresses,
+      * 0x00100000-0x3FFFFFFF). Its own code, stacks and kernel mappings go to
+diff --git a/libraries/libmesosphere/source/kern_k_page_table_base.cpp b/libraries/libmesosphere/source/kern_k_page_table_base.cpp
+index c6fed5ddf..512ccad6f 100644
+--- a/libraries/libmesosphere/source/kern_k_page_table_base.cpp
++++ b/libraries/libmesosphere/source/kern_k_page_table_base.cpp
+@@ -392,6 +392,10 @@ namespace ams::kern {
+                     m_region_ends[RegionType_Heap]    = large_start + heap_region_size;
+                     m_region_starts[RegionType_Alias] = large_start + large_size - alias_region_size;
+                     m_region_ends[RegionType_Alias]   = large_start + large_size;
++                    /* Big 32-bit heap: no guest window, so the heap runs on to the alias region. */
++                    if ((flags & CreateProcessFlagInternal_Big32Layout) != 0) {
++                        m_region_ends[RegionType_Heap] = m_region_starts[RegionType_Alias];
++                    }
+                     m_vita_layout                     = true;
+                     m_physical_memory_without_resource = true;
+                 }
+diff --git a/libraries/libmesosphere/source/kern_k_process.cpp b/libraries/libmesosphere/source/kern_k_process.cpp
+index 72dc8239f..c6291a291 100644
+--- a/libraries/libmesosphere/source/kern_k_process.cpp
++++ b/libraries/libmesosphere/source/kern_k_process.cpp
+@@ -44,6 +44,7 @@ namespace ams::kern {
+         constexpr u32 GetPageTableFlags(const ams::svc::CreateProcessParameter &params) {
+             constexpr char VitaLayoutPrefix[] = "vita32";
+             constexpr char CtrLayoutPrefix[]  = "ctr32";
++            constexpr char Big32LayoutPrefix[] = "big32";
+             if ((params.flags & ams::svc::CreateProcessFlag_Is64Bit) != 0 ||
+                 (params.flags & ams::svc::CreateProcessFlag_AddressSpaceMask) != ams::svc::CreateProcessFlag_AddressSpace32Bit)
+             {
+@@ -52,6 +53,9 @@ namespace ams::kern {
+             if (NameStartsWith(params, VitaLayoutPrefix, sizeof(VitaLayoutPrefix) - 1)) {
+                 return params.flags | CreateProcessFlagInternal_VitaLayout;
+             }
++            if (NameStartsWith(params, Big32LayoutPrefix, sizeof(Big32LayoutPrefix) - 1)) {
++                return params.flags | CreateProcessFlagInternal_VitaLayout | CreateProcessFlagInternal_Big32Layout;
++            }
+             if (NameStartsWith(params, CtrLayoutPrefix, sizeof(CtrLayoutPrefix) - 1)) {
+                 return params.flags | CreateProcessFlagInternal_CtrLayout;
+             }
+diff --git a/stratosphere/loader/source/ldr_process_creation.cpp b/stratosphere/loader/source/ldr_process_creation.cpp
+index e7592b347..d9f2a78d4 100644
+--- a/stratosphere/loader/source/ldr_process_creation.cpp
++++ b/stratosphere/loader/source/ldr_process_creation.cpp
+@@ -601,8 +601,9 @@ namespace ams::ldr {
+             /* Vita layout (the kernel's KProcess): a 32-bit program whose name starts with "vita32"
+              * is not slid, so its code stays at the bottom of the code region and the kernel can give
+              * the rest of that region to the heap. */
++            /* The big 32-bit heap ("big32", android32's ports) is laid out the same way. */
+             const bool vita_layout = (out_param->flags & svc::CreateProcessFlag_AddressSpaceMask) == svc::CreateProcessFlag_AddressSpace32Bit &&
+-                                     std::memcmp(out_param->name, "vita32", 6) == 0;
++                                     (std::memcmp(out_param->name, "vita32", 6) == 0 || std::memcmp(out_param->name, "big32", 5) == 0);
+ 
+             /* Set Create Process output. */
+             uintptr_t aslr_slide = 0;
+-- 
+2.44.0
+

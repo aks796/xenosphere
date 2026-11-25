@@ -1,7 +1,7 @@
-From cb1c5f931a13ccbfea0d007e1c2dac3f9e577dff Mon Sep 17 00:00:00 2001
+From 91b1e7d6d8023e64f8bc9195cc6d77f31dbb2fb2 Mon Sep 17 00:00:00 2001
 From: aks796 <279920422+aks796@users.noreply.github.com>
 Date: Mon, 5 Oct 2026 00:01:19 -0700
-Subject: [PATCH 3/5] kern, ldr: larger heap region for Vita-layout processes
+Subject: [PATCH 3/6] kern, ldr: larger heap region for Vita-layout processes
 
 For a 32-bit "vita32" process whose code sits low in the code region, the
 code/stack/kernel-map region ends at 0x18000000 and the heap region runs from

@@ -25,6 +25,7 @@ the official release.
 | --- | --- | --- |
 | Vita layout: the 0x80000000-0xBFFFFFFF guest window free, a 1664 MiB heap, physical memory in the alias region, code not slid | 32-bit programs whose NPDM name starts with `vita32` (Vista) | all |
 | 3DS layout: code at 0x40000000, 0x00100000-0x3FFFFFFF free for 3DS memory | 32-bit programs named `ctr32*` (Dekopon-32, 3ds2hos) | all |
+| Big 32-bit heap: Vista's layout, but the heap runs 0x18000000-0xC0000000 (2688 MiB), as no guest window is kept | 32-bit programs named `big32*` (android32 ports built with `PORT_BIG_HEAP=1`) | all |
 | Autorun's low window (its `low-window.patch`, unchanged) | Autorun's 39-bit program 0548EABB35576000 | 1.12.x |
 
 Autorun's patch is written for Atmosphère 1.12.1 and Autorun only supports

@@ -1,7 +1,7 @@
-From b9b3f14a5103671c80eff6514036ae7befe95737 Mon Sep 17 00:00:00 2001
+From 2d21036a3af529db41595b685a57bb0244b40d89 Mon Sep 17 00:00:00 2001
 From: aks796 <279920422+aks796@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 03:07:33 -0800
-Subject: [PATCH 5/7] kern, ldr: Vita layout on 1.12
+Subject: [PATCH 5/8] kern, ldr: Vita layout on 1.12
  (CreateProcessParameterFlag names)
 
 ---

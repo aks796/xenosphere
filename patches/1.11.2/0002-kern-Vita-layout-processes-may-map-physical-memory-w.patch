@@ -1,7 +1,7 @@
-From 228ea01f1f55837758a63ba6c5244e83611b1ade Mon Sep 17 00:00:00 2001
+From aefa30657ae097805dd1239f6608e780c101cc04 Mon Sep 17 00:00:00 2001
 From: aks796 <279920422+aks796@users.noreply.github.com>
 Date: Fri, 2 Oct 2026 23:58:46 -0700
-Subject: [PATCH 2/5] kern: Vita-layout processes may map physical memory
+Subject: [PATCH 2/6] kern: Vita-layout processes may map physical memory
  without a system resource
 
 ---
