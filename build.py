@@ -36,6 +36,8 @@ PATCHES = os.path.join(ROOT, 'patches')
 TOOLS = os.path.join(ROOT, 'tools')
 AMS_URL = 'https://github.com/Atmosphere-NX/Atmosphere.git'
 LIBNX_URL = 'https://github.com/switchbrew/libnx.git'
+# libnx's change for devkitA64 r29.1's newlib lock (see libnx_sdk), in order.
+LIBNX_LOCK_FIX = ('a70e0f0111863231f1e56342623190e31405c1ff', '7644c9b26099aa2d2145bc72a21ee24190e92085')
 HOC_URL = 'https://github.com/Horizon-OC/Horizon-OC.git'
 RELEASE = 'nintendo_nx_arm64_armv8a/release'
 # Parallel compiles in Docker: each takes ~350 MB, and on a Mac with little free
@@ -116,13 +118,21 @@ def libnx_sdk(base_date):
         log('cloning libnx')
         run(['git', 'clone', '-q', LIBNX_URL, clone])
     sha = git('log', '-1', f'--before={base_date}', '--format=%h', 'origin/master', cwd=clone)
+    # devkitA64 r29.1 took thread_tag out of newlib's recursive lock; libnx from before
+    # then (Atmosphère 1.9.x-1.10.x) does not compile with it until it gets libnx's own
+    # change for that (a70e0f01, and 7644c9b2, which fixed its lock counting).
+    lock_fix = subprocess.run(['git', 'merge-base', '--is-ancestor', LIBNX_LOCK_FIX[0], sha], cwd=clone).returncode != 0
+    label = f'{sha} + {"/".join(c[:8] for c in LIBNX_LOCK_FIX)} (newlib lock change)' if lock_fix else sha
     source = os.path.join(WORK, f'libnx-{sha}')
     sdk = os.path.join(WORK, f'sdk-libnx-{sha}')
     if os.path.isfile(os.path.join(sdk, 'lib', 'libnx.a')):
-        return sdk, sha
+        return sdk, label
     if not os.path.isdir(source):
         run(['git', 'worktree', 'add', '-q', '--detach', source, sha], cwd=clone)
-    log(f'building libnx {sha}')
+    with open(os.path.join(source, 'nx', 'include', 'switch', 'kernel', 'mutex.h'), encoding='utf-8') as f:
+        if lock_fix and 'thread_tag' in f.read():
+            run(['git', *identity(), 'cherry-pick', '-n', *LIBNX_LOCK_FIX], cwd=source)
+    log(f'building libnx {label}')
     docker(f"""make -s -C '{source}/nx' lib/libnx.a -j{JOBS} >/dev/null
 mkdir -p '{sdk}'
 cp -pR '{source}/nx/include' '{source}/nx/lib' '{sdk}/'
@@ -151,6 +161,19 @@ def docker(script, mounts=()):
         cmd += ['-v', f'{path}:{path}']
     cmd += ['-w', ROOT, image(), 'bash', '-lc', "set -e; git config --global --add safe.directory '*'\n" + script]
     run(cmd)
+
+
+def release_docker_files():
+    """On a Mac, Docker Desktop's Linux VM keeps the files it saw through the shared
+    folder open after they are deleted here (its inode cache), so the space of every
+    removed build tree (~2 GB each) stays used until the cache is dropped. Dropping
+    it touches nothing else: running containers carry on."""
+    if sys.platform != 'darwin':
+        return
+    result = subprocess.run(['docker', 'run', '--rm', '--privileged', image(), 'sh', '-c',
+                             'sync; echo 3 > /proc/sys/vm/drop_caches'], capture_output=True)
+    if result.returncode != 0:
+        log('could not drop the Docker VM\'s file cache; deleted build trees may hold disk space until Docker restarts')
 
 
 def official_package3(version):
@@ -289,6 +312,7 @@ test -f '{tree}/stratosphere/loader/out/{RELEASE}/loader.kip'""", mounts=[repo])
         for path in (os.path.join(WORK, f'ams-{args.ams}-hoc-{args.hoc}') if args.hoc else None, tree):
             if path and os.path.isdir(path):
                 run(['git', 'worktree', 'remove', '--force', path], cwd=repo)
+        release_docker_files()
     log(f'done: {out}')
 
 

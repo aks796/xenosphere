@@ -98,6 +98,17 @@ its libnx; Autorun's build pins the same one for 1.12.1). A build takes about
 `BUILD_JOBS` sets the parallel compiles (default 4; each takes ~350 MB of
 memory, and on a Mac short of disk, swap grows with them).
 
+libnx from before February 2026 (the one Atmosphère 1.9.x-1.10.x were made
+with) does not compile with devkitA64 r29.1 or newer, whose newlib lock no
+longer has `thread_tag`; the builder puts libnx's own change for that
+(a70e0f01, with its fix 7644c9b2) on such a libnx, and `BUILD.txt` says so.
+
+On a Mac, Docker Desktop's VM keeps files it saw through the shared folder
+open after they are deleted, so each removed build tree would keep its ~2 GB.
+After a build the builder drops the VM's file cache (a privileged container
+running `echo 3 > /proc/sys/vm/drop_caches`), which frees it; running
+containers are not affected.
+
 ## A new Atmosphère release
 
 ```sh
