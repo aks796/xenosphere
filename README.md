@@ -86,6 +86,14 @@ does not fit fails to compile. Checked pairs:
 | 1.12.1 | 2.6.0-rel |
 | 1.11.2 | 2.5.1 |
 | 1.11.1 | 2.4.1 |
+| 1.11.0 | 1.2.0 |
+| 1.10.2 | 1.1.0 |
+
+Horizon-OC's first release (0.26) is from January 2026, so Atmosphère 1.9.1 to
+1.10.1 have none; it went from 2.5.1 (for 1.11.2) to 2.6.0-rel (for 1.12.1),
+so 1.12.0 has none either. sys-clk needs no change: it is a sysmodule, not
+part of package3, and works with every build here (up to the stock clock
+limits; going past them is what Horizon-OC's loader does).
 
 ## Requirements
 
