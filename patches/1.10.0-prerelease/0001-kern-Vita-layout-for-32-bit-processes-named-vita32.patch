@@ -1,0 +1,111 @@
+From 3c156b9d1b5d6f498ac783fe95f39fc6caf7a509 Mon Sep 17 00:00:00 2001
+From: aks796 <279920422+aks796@users.noreply.github.com>
+Date: Thu, 1 Oct 2026 23:50:39 -0700
+Subject: [PATCH 1/5] kern: Vita layout for 32-bit processes named vita32*
+
+A 32-bit process (with an alias region) whose NPDM name starts with
+"vita32" gets its heap at 0x40000000 and its alias region at 0xC0000000,
+leaving 0x80000000-0xBFFFFFFF free for code and data mapped at the
+addresses a PS Vita executable is linked for (0x81000000). Every other
+process is laid out as before. The flag that carries this is internal:
+svcCreateProcess rejects it from userland.
+---
+ .../mesosphere/kern_k_page_table_base.hpp     |  6 +++++
+ .../source/kern_k_page_table_base.cpp         | 16 ++++++++++++++
+ .../libmesosphere/source/kern_k_process.cpp   | 22 +++++++++++++++++--
+ 3 files changed, 42 insertions(+), 2 deletions(-)
+
+diff --git a/libraries/libmesosphere/include/mesosphere/kern_k_page_table_base.hpp b/libraries/libmesosphere/include/mesosphere/kern_k_page_table_base.hpp
+index 9db423f1f..b080f3b2e 100644
+--- a/libraries/libmesosphere/include/mesosphere/kern_k_page_table_base.hpp
++++ b/libraries/libmesosphere/include/mesosphere/kern_k_page_table_base.hpp
+@@ -50,6 +50,12 @@ namespace ams::kern {
+     class KResourceLimit;
+     class KSystemResource;
+ 
++    /* Vita layout: set by KProcess::Initialize, for KPageTableBase::InitializeForProcess, on a
++     * 32-bit process whose name starts with "vita32". Kernel-internal: svcCreateProcess rejects
++     * any flag outside CreateProcessFlag_All, so a program cannot pass it itself. */
++    constexpr inline u32 CreateProcessFlagInternal_VitaLayout = (1u << 31);
++    static_assert((ams::svc::CreateProcessFlag_All & CreateProcessFlagInternal_VitaLayout) == 0);
++
+     class KPageTableBase {
+         NON_COPYABLE(KPageTableBase);
+         NON_MOVEABLE(KPageTableBase);
+diff --git a/libraries/libmesosphere/source/kern_k_page_table_base.cpp b/libraries/libmesosphere/source/kern_k_page_table_base.cpp
+index ea44184fe..3fe82f751 100644
+--- a/libraries/libmesosphere/source/kern_k_page_table_base.cpp
++++ b/libraries/libmesosphere/source/kern_k_page_table_base.cpp
+@@ -342,6 +342,22 @@ namespace ams::kern {
+                 }
+             }
+ 
++            /* Vita layout (KProcess::Initialize sets the flag): in a 32-bit address space, the heap
++             * goes at the start of the large map region and the alias region at its end, leaving the
++             * middle free: 0x80000000-0xBFFFFFFF, where a PS Vita executable is linked to run
++             * (0x81000000), so code and data can be mapped at the addresses it expects. Randomized
++             * placement can produce this same layout; here it is chosen. The checks below apply. */
++            if ((flags & CreateProcessFlagInternal_VitaLayout) != 0 && m_address_space_width == 32 && num_regions == 2 && alias_region_size > 0 && heap_region_size > 0) {
++                const KProcessAddress large_start = GetSpaceStart(KAddressSpaceInfo::Type_MapLarge);
++                const size_t large_size           = GetSpaceSize(KAddressSpaceInfo::Type_MapLarge);
++                if (heap_region_size + alias_region_size < large_size) {
++                    m_region_starts[RegionType_Heap]  = large_start;
++                    m_region_ends[RegionType_Heap]    = large_start + heap_region_size;
++                    m_region_starts[RegionType_Alias] = large_start + large_size - alias_region_size;
++                    m_region_ends[RegionType_Alias]   = large_start + large_size;
++                }
++            }
++
+             /* Declare helpers to check that regions are inside our address space. */
+             const KProcessAddress process_code_last = process_code_end - 1;
+             auto IsInAddressSpace = [&](KProcessAddress addr) ALWAYS_INLINE_LAMBDA { return m_address_space_start <= addr && addr <= m_address_space_end; };
+diff --git a/libraries/libmesosphere/source/kern_k_process.cpp b/libraries/libmesosphere/source/kern_k_process.cpp
+index 0d1d4b6dc..348cf5d68 100644
+--- a/libraries/libmesosphere/source/kern_k_process.cpp
++++ b/libraries/libmesosphere/source/kern_k_process.cpp
+@@ -28,6 +28,24 @@ namespace ams::kern {
+         constinit util::Atomic<u64> g_initial_process_id = InitialProcessIdMin;
+         constinit util::Atomic<u64> g_process_id         = ProcessIdMin;
+ 
++        /* Vita layout: a 32-bit process (with an alias region) whose name, from its NPDM, starts
++         * with "vita32" gets its heap and alias regions placed so that 0x80000000-0xBFFFFFFF stays
++         * free (KPageTableBase::InitializeForProcess). Any other process is laid out as before. */
++        constexpr u32 GetPageTableFlags(const ams::svc::CreateProcessParameter &params) {
++            constexpr char VitaLayoutPrefix[] = "vita32";
++            if ((params.flags & ams::svc::CreateProcessFlag_Is64Bit) != 0 ||
++                (params.flags & ams::svc::CreateProcessFlag_AddressSpaceMask) != ams::svc::CreateProcessFlag_AddressSpace32Bit)
++            {
++                return params.flags;
++            }
++            for (size_t i = 0; i < sizeof(VitaLayoutPrefix) - 1; ++i) {
++                if (params.name[i] != VitaLayoutPrefix[i]) {
++                    return params.flags;
++                }
++            }
++            return params.flags | CreateProcessFlagInternal_VitaLayout;
++        }
++
+         Result TerminateChildren(KProcess *process, const KThread *thread_to_not_terminate) {
+             /* Request that all children threads terminate. */
+             {
+@@ -289,7 +307,7 @@ namespace ams::kern {
+         /* Setup page table. */
+         {
+             const bool from_back = (params.flags & ams::svc::CreateProcessFlag_EnableAslr) == 0;
+-            R_TRY(m_page_table.Initialize(static_cast<ams::svc::CreateProcessFlag>(params.flags), from_back, pool, params.code_address, params.code_num_pages * PageSize, m_system_resource, res_limit, this->GetSlabIndex()));
++            R_TRY(m_page_table.Initialize(static_cast<ams::svc::CreateProcessFlag>(GetPageTableFlags(params)), from_back, pool, params.code_address, params.code_num_pages * PageSize, m_system_resource, res_limit, this->GetSlabIndex()));
+         }
+         ON_RESULT_FAILURE_2 { m_page_table.Finalize(); };
+ 
+@@ -368,7 +386,7 @@ namespace ams::kern {
+         /* Setup page table. */
+         {
+             const bool from_back = (params.flags & ams::svc::CreateProcessFlag_EnableAslr) == 0;
+-            R_TRY(m_page_table.Initialize(static_cast<ams::svc::CreateProcessFlag>(params.flags), from_back, pool, params.code_address, code_size, m_system_resource, res_limit, this->GetSlabIndex()));
++            R_TRY(m_page_table.Initialize(static_cast<ams::svc::CreateProcessFlag>(GetPageTableFlags(params)), from_back, pool, params.code_address, code_size, m_system_resource, res_limit, this->GetSlabIndex()));
+         }
+         ON_RESULT_FAILURE_2 { m_page_table.Finalize(); };
+ 
+-- 
+2.44.0
+

@@ -1,0 +1,108 @@
+From d117fd7baf8d979c0071e65263ac7970ede447f9 Mon Sep 17 00:00:00 2001
+From: aks796 <279920422+aks796@users.noreply.github.com>
+Date: Mon, 5 Oct 2026 00:01:19 -0700
+Subject: [PATCH 3/5] kern, ldr: larger heap region for Vita-layout processes
+
+For a 32-bit "vita32" process whose code sits low in the code region, the
+code/stack/kernel-map region ends at 0x18000000 and the heap region runs from
+there to 0x80000000 (1664 MiB); its memory limit follows the heap region
+instead of the 32-bit table size. The loader places such a process's code at
+the start of the code region. Other processes are laid out as before.
+---
+ .../mesosphere/kern_k_page_table_base.hpp        |  4 ++++
+ .../source/kern_k_page_table_base.cpp            | 16 +++++++++++++++-
+ .../libmesosphere/source/kern_k_process.cpp      |  6 ++++++
+ .../loader/source/ldr_process_creation.cpp       |  8 +++++++-
+ 4 files changed, 32 insertions(+), 2 deletions(-)
+
+diff --git a/libraries/libmesosphere/include/mesosphere/kern_k_page_table_base.hpp b/libraries/libmesosphere/include/mesosphere/kern_k_page_table_base.hpp
+index 564f8e1d7..9ac610fc2 100644
+--- a/libraries/libmesosphere/include/mesosphere/kern_k_page_table_base.hpp
++++ b/libraries/libmesosphere/include/mesosphere/kern_k_page_table_base.hpp
+@@ -56,6 +56,10 @@ namespace ams::kern {
+     constexpr inline u32 CreateProcessFlagInternal_VitaLayout = (1u << 31);
+     static_assert((ams::svc::CreateProcessFlag_All & CreateProcessFlagInternal_VitaLayout) == 0);
+ 
++    /* Vita layout: end of the shortened 32-bit code region (code, stacks and kernel mappings,
++     * 382 MiB) and start of the heap region, which then reaches 0x80000000 (1664 MiB). */
++    constexpr inline uintptr_t VitaLayoutCodeRegionEnd = 0x18000000;
++
+     class KPageTableBase {
+         NON_COPYABLE(KPageTableBase);
+         NON_MOVEABLE(KPageTableBase);
+diff --git a/libraries/libmesosphere/source/kern_k_page_table_base.cpp b/libraries/libmesosphere/source/kern_k_page_table_base.cpp
+index da27c8502..561a7fc87 100644
+--- a/libraries/libmesosphere/source/kern_k_page_table_base.cpp
++++ b/libraries/libmesosphere/source/kern_k_page_table_base.cpp
+@@ -193,6 +193,18 @@ namespace ams::kern {
+ 
+             m_code_region_start                   = GetSpaceStart(KAddressSpaceInfo::Type_MapSmall);
+             m_code_region_end                     = m_code_region_start + GetSpaceSize(KAddressSpaceInfo::Type_MapSmall);
++
++            /* Vita layout: the loader does not slide such a process's code, so it sits at the bottom
++             * of the 32-bit code region, which also serves as its stack and kernel map regions. That
++             * region ends at VitaLayoutCodeRegionEnd instead, and the heap region below the guest
++             * window grows down to meet it (see the heap placement below). */
++            if ((flags & CreateProcessFlagInternal_VitaLayout) != 0 &&
++                GetInteger(code_address) >= GetInteger(m_code_region_start) &&
++                GetInteger(code_address) + code_size <= VitaLayoutCodeRegionEnd)
++            {
++                m_code_region_end = VitaLayoutCodeRegionEnd;
++            }
++
+             m_alias_code_region_start             = m_code_region_start;
+             m_alias_code_region_end               = GetSpaceStart(KAddressSpaceInfo::Type_MapLarge) + GetSpaceSize(KAddressSpaceInfo::Type_MapLarge);
+             m_region_starts[RegionType_Stack]     = m_code_region_start;
+@@ -353,7 +365,9 @@ namespace ams::kern {
+                 const KProcessAddress large_start = GetSpaceStart(KAddressSpaceInfo::Type_MapLarge);
+                 const size_t large_size           = GetSpaceSize(KAddressSpaceInfo::Type_MapLarge);
+                 if (heap_region_size + alias_region_size < large_size) {
+-                    m_region_starts[RegionType_Heap]  = large_start;
++                    /* With the code region shortened above, the heap also takes the code region's
++                     * freed top: VitaLayoutCodeRegionEnd up to the guest window. */
++                    m_region_starts[RegionType_Heap]  = GetInteger(m_code_region_end) == VitaLayoutCodeRegionEnd ? KProcessAddress(VitaLayoutCodeRegionEnd) : large_start;
+                     m_region_ends[RegionType_Heap]    = large_start + heap_region_size;
+                     m_region_starts[RegionType_Alias] = large_start + large_size - alias_region_size;
+                     m_region_ends[RegionType_Alias]   = large_start + large_size;
+diff --git a/libraries/libmesosphere/source/kern_k_process.cpp b/libraries/libmesosphere/source/kern_k_process.cpp
+index 348cf5d68..7d7a81a1f 100644
+--- a/libraries/libmesosphere/source/kern_k_process.cpp
++++ b/libraries/libmesosphere/source/kern_k_process.cpp
+@@ -241,6 +241,12 @@ namespace ams::kern {
+         /* Set max memory. */
+         m_max_process_memory = KAddressSpaceInfo::GetAddressSpaceSize(static_cast<ams::svc::CreateProcessFlag>(m_flags), KAddressSpaceInfo::Type_Heap);
+ 
++        /* Vita layout: the heap region can be larger than the 32-bit table size (KPageTableBase grows
++         * it into the code region), and the process may use all of it. */
++        if (m_page_table.IsVitaLayout()) {
++            m_max_process_memory = m_page_table.GetHeapRegionSize();
++        }
++
+         /* Generate random entropy. */
+         KSystemControl::GenerateRandom(m_entropy, util::size(m_entropy));
+ 
+diff --git a/stratosphere/loader/source/ldr_process_creation.cpp b/stratosphere/loader/source/ldr_process_creation.cpp
+index 2487b314c..c6177c292 100644
+--- a/stratosphere/loader/source/ldr_process_creation.cpp
++++ b/stratosphere/loader/source/ldr_process_creation.cpp
+@@ -589,10 +589,16 @@ namespace ams::ldr {
+             }
+             R_UNLESS(total_size <= aslr_size, svc::ResultOutOfMemory());
+ 
++            /* Vita layout (the kernel's KProcess): a 32-bit program whose name starts with "vita32"
++             * is not slid, so its code stays at the bottom of the code region and the kernel can give
++             * the rest of that region to the heap. */
++            const bool vita_layout = (out_param->flags & svc::CreateProcessFlag_AddressSpaceMask) == svc::CreateProcessFlag_AddressSpace32Bit &&
++                                     std::memcmp(out_param->name, "vita32", 6) == 0;
++
+             /* Set Create Process output. */
+             uintptr_t aslr_slide = 0;
+             size_t free_size     = (aslr_size - total_size);
+-            if (out_param->flags & svc::CreateProcessFlag_EnableAslr) {
++            if ((out_param->flags & svc::CreateProcessFlag_EnableAslr) && !vita_layout) {
+                 aslr_slide = GenerateSecureRandom(free_size / os::MemoryBlockUnitSize) * os::MemoryBlockUnitSize;
+             }
+ 
+-- 
+2.44.0
+
