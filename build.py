@@ -79,8 +79,8 @@ def fetch_tag(repo, tag):
 
 
 def identity():
-    name = os.environ.get('GIT_AUTHOR_NAME') or 'package3-builder'
-    email = os.environ.get('GIT_AUTHOR_EMAIL') or 'package3-builder@localhost'
+    name = os.environ.get('GIT_AUTHOR_NAME') or 'xenosphere'
+    email = os.environ.get('GIT_AUTHOR_EMAIL') or 'xenosphere@localhost'
     return ['-c', f'user.name={name}', '-c', f'user.email={email}']
 
 
@@ -192,13 +192,13 @@ def official_package3(version):
     downloads = os.path.join(WORK, 'downloads')
     os.makedirs(downloads, exist_ok=True)
     api = f'https://api.github.com/repos/Atmosphere-NX/Atmosphere/releases/tags/{version}'
-    with urllib.request.urlopen(urllib.request.Request(api, headers={'User-Agent': 'package3-builder'})) as r:
+    with urllib.request.urlopen(urllib.request.Request(api, headers={'User-Agent': 'xenosphere'})) as r:
         assets = json.load(r)['assets']
     asset = next(a for a in assets if a['name'].startswith('atmosphere-') and a['name'].endswith('.zip'))
     path = os.path.join(downloads, asset['name'])
     if not os.path.isfile(path):
         log(f'downloading {asset["name"]} ({asset["size"] >> 20} MB)')
-        with urllib.request.urlopen(urllib.request.Request(asset['browser_download_url'], headers={'User-Agent': 'package3-builder'})) as r:
+        with urllib.request.urlopen(urllib.request.Request(asset['browser_download_url'], headers={'User-Agent': 'xenosphere'})) as r:
             data = r.read()
         with open(path + '.part', 'wb') as f:
             f.write(data)

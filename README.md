@@ -1,8 +1,9 @@
-# package3-builder
+# Xenosphere
 
-One Atmosphère `package3` for Vista, 3ds2hos/Dekopon-32 and Autorun, from the
-official release, for Atmosphère 1.9.1 to 1.12.2, with or without Horizon-OC's
-overclocking loader.
+One Atmosphère `package3` for the programs that run foreign code on the Switch:
+Vista (PS Vita), 3ds2hos and Dekopon-32 (3DS), Autorun (Windows) and the
+android32 ports, built from the official release for Atmosphère 1.9.1 to
+1.12.2, with or without Horizon-OC's overclocking loader.
 
 ```sh
 ./build.py 1.12.2                 # Atmosphère 1.12.2, stock Loader
