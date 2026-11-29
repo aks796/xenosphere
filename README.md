@@ -2,6 +2,10 @@
 
 ![Xenosphere](assets/banner.png)
 
+**Which one do I need?** [aks796.github.io/xenosphere](https://aks796.github.io/xenosphere/) finds the release for the
+Atmosphère your Switch runs (System Settings › System: the number after AMS)
+and says how to put it on the SD card.
+
 One Atmosphère `package3` for the programs that run foreign code on the Switch:
 Vista (PS Vita), Dekopon-32 (3DS), Autorun (Windows) and the android32
 ports, built from the official release for Atmosphère 1.9.1 to
