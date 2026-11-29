@@ -70,19 +70,19 @@ ICON = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" vi
 '''
 
 BANNER = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
-  <!-- Xenosphere's banner (assets/make_art.py). -->{matte(1280, 640, 300, 120, 1300)}{mark(232, 300, 0.43, "b")}
-  <text x="402" y="338" font-family="Avenir Next" font-weight="200" font-size="78" letter-spacing="17" fill="#eef0f3">XENOSPHERE</text>
-  <text x="406" y="392" font-family="Avenir Next" font-weight="400" font-size="23" letter-spacing="0.5" fill="#9a9ea7">One Atmosphère for the programs that run foreign code on the Switch</text>
-  <text x="407" y="440" font-family="Avenir Next" font-weight="500" font-size="14" letter-spacing="5" fill="#666a73">PS VITA  \u00b7  3DS  \u00b7  WINDOWS  \u00b7  ANDROID</text>
+  <!-- Xenosphere's banner (assets/make_art.py). -->{matte(1280, 640, 300, 120, 1300)}{mark(278, 300, 0.43, "b")}
+  <text x="448" y="338" font-family="Avenir Next" font-weight="200" font-size="78" letter-spacing="17" fill="#eef0f3">XENOSPHERE</text>
+  <text x="452" y="392" font-family="Avenir Next" font-weight="400" font-size="23" letter-spacing="0.5" fill="#c3c6cd">Atmosph\u00e8re, extended.</text>
+  <text x="453" y="440" font-family="Avenir Next" font-weight="500" font-size="14" letter-spacing="5" fill="#666a73">FOR PS VITA  \u00b7  3DS  \u00b7  WINDOWS  \u00b7  ANDROID SOFTWARE</text>
 </svg>
 '''
 
 
 BANNER_WIDE = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420">
-  <!-- Xenosphere's README banner (assets/make_art.py). -->{matte(1280, 420, 300, 60, 1100)}{mark(258, 196, 0.36, "w")}
-  <text x="416" y="214" font-family="Avenir Next" font-weight="200" font-size="70" letter-spacing="15" fill="#eef0f3">XENOSPHERE</text>
-  <text x="420" y="262" font-family="Avenir Next" font-weight="400" font-size="21" letter-spacing="0.5" fill="#9a9ea7">One Atmosph\u00e8re for the programs that run foreign code on the Switch</text>
-  <text x="421" y="304" font-family="Avenir Next" font-weight="500" font-size="13" letter-spacing="5" fill="#666a73">PS VITA  \u00b7  3DS  \u00b7  WINDOWS  \u00b7  ANDROID</text>
+  <!-- Xenosphere's README banner (assets/make_art.py). -->{matte(1280, 420, 300, 60, 1100)}{mark(320, 196, 0.36, "w")}
+  <text x="478" y="214" font-family="Avenir Next" font-weight="200" font-size="70" letter-spacing="15" fill="#eef0f3">XENOSPHERE</text>
+  <text x="482" y="262" font-family="Avenir Next" font-weight="400" font-size="21" letter-spacing="0.5" fill="#c3c6cd">Atmosph\u00e8re, extended.</text>
+  <text x="483" y="304" font-family="Avenir Next" font-weight="500" font-size="13" letter-spacing="5" fill="#666a73">FOR PS VITA  \u00b7  3DS  \u00b7  WINDOWS  \u00b7  ANDROID SOFTWARE</text>
 </svg>
 '''
 

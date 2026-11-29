@@ -25,18 +25,18 @@
       <feFlood flood-color="#000" flood-opacity="0.6"/><feComposite in2="s" operator="in"/>
       <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <mask id="cutb" maskUnits="userSpaceOnUse" x="60.0" y="171.0" width="344.0" height="301.0">
-      <rect x="60.0" y="171.0" width="344.0" height="301.0" fill="#fff"/>
-      <path d="M 103.0 300.0 Q 232.0 249.26 361.0 300.0 Q 232.0 348.15999999999997 103.0 300.0 Z" fill="#000" stroke="#000" stroke-width="11.2"/>
+    <mask id="cutb" maskUnits="userSpaceOnUse" x="106.0" y="171.0" width="344.0" height="301.0">
+      <rect x="106.0" y="171.0" width="344.0" height="301.0" fill="#fff"/>
+      <path d="M 149.0 300.0 Q 278.0 249.26 407.0 300.0 Q 278.0 348.15999999999997 149.0 300.0 Z" fill="#000" stroke="#000" stroke-width="11.2"/>
     </mask>
   </defs>
-  <path d="M 200.18 318.92 L 263.82 318.92 L 320.15 448.35 L 143.85 448.35 Z" fill="url(#beamb)" filter="url(#softb)"/>
+  <path d="M 246.18 318.92 L 309.82 318.92 L 366.15 448.35 L 189.85 448.35 Z" fill="url(#beamb)" filter="url(#softb)"/>
   <g filter="url(#liftb)">
-    <path d="M 176.96 287.1 A 55.04 49.88 0 0 1 287.04 287.1 Z" fill="url(#satinb)" mask="url(#cutb)"/>
-    <path d="M 103.0 300.0 Q 232.0 249.26 361.0 300.0 Q 232.0 348.15999999999997 103.0 300.0 Z" fill="url(#satinb)"/>
-    <path d="M 115.9 301.72 Q 232.0 311.18 348.1 301.72" fill="none" stroke="#0c0d10" stroke-width="3.0" stroke-linecap="round"/>
+    <path d="M 222.96 287.1 A 55.04 49.88 0 0 1 333.04 287.1 Z" fill="url(#satinb)" mask="url(#cutb)"/>
+    <path d="M 149.0 300.0 Q 278.0 249.26 407.0 300.0 Q 278.0 348.15999999999997 149.0 300.0 Z" fill="url(#satinb)"/>
+    <path d="M 161.9 301.72 Q 278.0 311.18 394.1 301.72" fill="none" stroke="#0c0d10" stroke-width="3.0" stroke-linecap="round"/>
   </g>
-  <text x="402" y="338" font-family="Avenir Next" font-weight="200" font-size="78" letter-spacing="17" fill="#eef0f3">XENOSPHERE</text>
-  <text x="406" y="392" font-family="Avenir Next" font-weight="400" font-size="23" letter-spacing="0.5" fill="#9a9ea7">One Atmosphère for the programs that run foreign code on the Switch</text>
-  <text x="407" y="440" font-family="Avenir Next" font-weight="500" font-size="14" letter-spacing="5" fill="#666a73">PS VITA  ·  3DS  ·  WINDOWS  ·  ANDROID</text>
+  <text x="448" y="338" font-family="Avenir Next" font-weight="200" font-size="78" letter-spacing="17" fill="#eef0f3">XENOSPHERE</text>
+  <text x="452" y="392" font-family="Avenir Next" font-weight="400" font-size="23" letter-spacing="0.5" fill="#c3c6cd">Atmosphère, extended.</text>
+  <text x="453" y="440" font-family="Avenir Next" font-weight="500" font-size="14" letter-spacing="5" fill="#666a73">FOR PS VITA  ·  3DS  ·  WINDOWS  ·  ANDROID SOFTWARE</text>
 </svg>

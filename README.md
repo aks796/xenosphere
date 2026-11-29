@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="assets/banner-wide.png" alt="Xenosphere: one Atmosphère for the programs that run foreign code on the Switch">
+  <img src="assets/banner-wide.png" alt="Xenosphere: Atmosphère, extended">
 </p>
 
-Xenosphere is Atmosphère's own release with its kernel (Mesosphère) and Loader
-rebuilt for the programs that run foreign code on the Switch:
+Xenosphere is an extended build of Atmosphère. It adds what PS Vita, 3DS,
+Windows and Android software needs to run natively on the Switch, for
 [Vista](https://github.com/aks796/Vista) (PS Vita), a 3DS port in progress,
-Autorun (Windows) and the android32 ports. Each change applies only to the
-programs it names. The system and every other program run exactly as on the
+Autorun (Windows) and the android32 ports. Only the kernel (Mesosphère) and the
+Loader are rebuilt, and each change applies only to the programs it names. The system and every other program run exactly as on the
 official release, and the rest of `package3` is the official one byte for byte.
 
 There is one Xenosphere for each Atmosphère release from 1.9.1 to 1.12.2, with
