@@ -162,6 +162,15 @@ first written.
 `tools/make_site.py` rebuilds the web page (`docs/`) from the releases, and
 `assets/make_art.py` the icon and banners.
 
+## Support
+
+Xenosphere is part of aks796's work bringing 32-bit software to the Switch,
+running natively: a 32-bit toolchain ([libnx32](https://github.com/aks796/libnx32),
+Mesa and [ffmpeg32](https://github.com/aks796/ffmpeg32)),
+[Vista](https://github.com/aks796/Vista) for PS Vita games, and the
+[android32](https://github.com/aks796/android32) ports. It is all free. If it
+is useful to you, you can support it on [Ko-fi](https://ko-fi.com/aks596).
+
 ## Credits and licence
 
 - [aks796](https://github.com/aks796): Xenosphere, and the Vita, 3DS and big
