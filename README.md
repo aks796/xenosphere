@@ -5,7 +5,8 @@
 Xenosphere is an extended build of Atmosphère. It adds what PS Vita, 3DS,
 Windows and Android software needs to run natively on the Switch, for
 [Vista](https://github.com/aks796/Vista) (PS Vita), a 3DS port in progress,
-Autorun (Windows) and the android32 ports. Only the kernel (Mesosphère) and the
+[Autorun](https://github.com/autorunhq/autorun) (Windows) and the android32
+ports. Only the kernel (Mesosphère) and the
 Loader are rebuilt, and each change applies only to the programs it names. The system and every other program run exactly as on the
 official release, and the rest of `package3` is the official one byte for byte.
 
@@ -85,8 +86,7 @@ Each release has up to three zips (not every release has all three):
 | Autorun's low window (its `low-window.patch`, unchanged) | Autorun's 39-bit program 0548EABB35576000 | 1.12.x |
 
 Autorun's patch is written for 1.12.1 and Autorun supports only 1.12.x, so the
-older releases leave it out. Carafe needs no change (it runs fixed-address
-games in a stock 32-bit process) and works with every build.
+older releases leave it out.
 
 Memory for custom sysmodules is as on the official release: 40 MB on firmware
 23.0.0 and newer (Atmosphère 1.12.1's browser changes), 7 MB on 21.x-22.x.
@@ -157,7 +157,7 @@ first written.
   32-bit layouts.
 - [Atmosphère](https://github.com/Atmosphere-NX/Atmosphere) (SciresM and
   contributors): everything else in it.
-- Autorun (autorunhq): the low window patch.
+- [Autorun](https://github.com/autorunhq/autorun): the low window patch.
 - Horizon-OC: its loader.
 - [libnx](https://github.com/switchbrew/libnx) (switchbrew).
 
