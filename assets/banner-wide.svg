@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420">
+  <!-- Xenosphere's README banner (assets/make_art.py). -->
+  <defs>
+    <radialGradient id="matte" cx="300" cy="60" r="1100" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1e1f23"/><stop offset="0.55" stop-color="#121316"/><stop offset="1" stop-color="#0a0a0c"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.06"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="1280" height="420" fill="url(#matte)"/>
+  <rect width="1280" height="420" filter="url(#grain)"/>
+  <defs>
+    <linearGradient id="satinw" x1="0" y1="142.0" x2="0" y2="217.6" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f5f6f8"/><stop offset="0.5" stop-color="#c8cbd1"/><stop offset="1" stop-color="#8b8e96"/>
+    </linearGradient>
+    <linearGradient id="beamw" x1="0" y1="211.84" x2="0" y2="320.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#dfe6f5" stop-opacity="0.26"/><stop offset="1" stop-color="#dfe6f5" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="softw" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.8"/></filter>
+    <filter id="liftw" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5.0"/><feOffset dy="3.6" result="s"/>
+      <feFlood flood-color="#000" flood-opacity="0.6"/><feComposite in2="s" operator="in"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <mask id="cutw" maskUnits="userSpaceOnUse" x="114.0" y="88.0" width="288.0" height="252.0">
+      <rect x="114.0" y="88.0" width="288.0" height="252.0" fill="#fff"/>
+      <path d="M 150.0 196.0 Q 258.0 153.52 366.0 196.0 Q 258.0 236.32 150.0 196.0 Z" fill="#000" stroke="#000" stroke-width="9.4"/>
+    </mask>
+  </defs>
+  <path d="M 231.36 211.84 L 284.64 211.84 L 331.8 320.2 L 184.2 320.2 Z" fill="url(#beamw)" filter="url(#softw)"/>
+  <g filter="url(#liftw)">
+    <path d="M 211.92000000000002 185.2 A 46.08 41.76 0 0 1 304.08 185.2 Z" fill="url(#satinw)" mask="url(#cutw)"/>
+    <path d="M 150.0 196.0 Q 258.0 153.52 366.0 196.0 Q 258.0 236.32 150.0 196.0 Z" fill="url(#satinw)"/>
+    <path d="M 160.8 197.44 Q 258.0 205.36 355.2 197.44" fill="none" stroke="#0c0d10" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <text x="416" y="214" font-family="Avenir Next" font-weight="200" font-size="70" letter-spacing="15" fill="#eef0f3">XENOSPHERE</text>
+  <text x="420" y="262" font-family="Avenir Next" font-weight="400" font-size="21" letter-spacing="0.5" fill="#9a9ea7">One Atmosphère for the programs that run foreign code on the Switch</text>
+  <text x="421" y="304" font-family="Avenir Next" font-weight="500" font-size="13" letter-spacing="5" fill="#666a73">PS VITA  ·  3DS  ·  WINDOWS  ·  ANDROID</text>
+</svg>

@@ -2,7 +2,8 @@
 """Xenosphere's icon and banner: a UFO in satin silver on matte black (xeno:
 foreign, what lands from elsewhere), and the banner's lockup with
 the name. Writes icon.svg, banner.svg and, with rsvg-convert, their .png
-(icon 1024 and 256, banner 1280x640, GitHub's social preview size)."""
+(icon 1024 and 256, banner 1280x640, GitHub's social preview size, and
+banner-wide 1280x420, the README's)."""
 
 import os
 import subprocess
@@ -77,14 +78,24 @@ BANNER = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" v
 '''
 
 
+BANNER_WIDE = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420">
+  <!-- Xenosphere's README banner (assets/make_art.py). -->{matte(1280, 420, 300, 60, 1100)}{mark(258, 196, 0.36, "w")}
+  <text x="416" y="214" font-family="Avenir Next" font-weight="200" font-size="70" letter-spacing="15" fill="#eef0f3">XENOSPHERE</text>
+  <text x="420" y="262" font-family="Avenir Next" font-weight="400" font-size="21" letter-spacing="0.5" fill="#9a9ea7">One Atmosph\u00e8re for the programs that run foreign code on the Switch</text>
+  <text x="421" y="304" font-family="Avenir Next" font-weight="500" font-size="13" letter-spacing="5" fill="#666a73">PS VITA  \u00b7  3DS  \u00b7  WINDOWS  \u00b7  ANDROID</text>
+</svg>
+'''
+
+
 def main():
-    for name, svg in (("icon", ICON), ("banner", BANNER)):
+    for name, svg in (("icon", ICON), ("banner", BANNER), ("banner-wide", BANNER_WIDE)):
         with open(os.path.join(HERE, name + ".svg"), "w", encoding="utf-8") as f:
             f.write(svg)
     run = lambda *a: subprocess.run(["rsvg-convert", *a], check=True, cwd=HERE)
     run("-w", "1024", "-h", "1024", "icon.svg", "-o", "icon.png")
     run("-w", "256", "-h", "256", "icon.svg", "-o", "icon-256.png")
     run("-w", "1280", "-h", "640", "banner.svg", "-o", "banner.png")
+    run("-w", "1280", "-h", "420", "banner-wide.svg", "-o", "banner-wide.png")
 
 
 if __name__ == "__main__":

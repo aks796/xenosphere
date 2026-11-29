@@ -1,150 +1,140 @@
-# Xenosphere
+<p align="center">
+  <img src="assets/banner-wide.png" alt="Xenosphere: one Atmosphère for the programs that run foreign code on the Switch">
+</p>
 
-![Xenosphere](assets/banner.png)
+Xenosphere is Atmosphère's own release with its kernel (Mesosphère) and Loader
+rebuilt for the programs that run foreign code on the Switch:
+[Vista](https://github.com/aks796/Vista) (PS Vita), a 3DS port in progress,
+Autorun (Windows) and the android32 ports. Each change applies only to the
+programs it names. The system and every other program run exactly as on the
+official release, and the rest of `package3` is the official one byte for byte.
 
-**Which one do I need?** [aks796.github.io/xenosphere](https://aks796.github.io/xenosphere/) finds the release for the
-Atmosphère your Switch runs (System Settings › System: the number after AMS)
-and says how to put it on the SD card.
+There is one Xenosphere for each Atmosphère release from 1.9.1 to 1.12.2, with
+or without Horizon-OC's overclocking loader.
 
-One Atmosphère `package3` for the programs that run foreign code on the Switch:
-Vista (PS Vita), Dekopon-32 (3DS), Autorun (Windows) and the android32
-ports, built from the official release for Atmosphère 1.9.1 to
-1.12.2, with or without Horizon-OC's overclocking loader.
+**Status:** pre-release. Used on hardware so far: Atmosphère 1.12.2, with Vista.
 
-```sh
-./build.py 1.12.2                 # Atmosphère 1.12.2, stock Loader
-./build.py 1.12.2 --hoc 2.6.1     # and Horizon-OC 2.6.1's loader as hoc.kip
-./build.py 1.12.2 --tinfoil       # with the Tinfoil change (see below)
-```
+## Which one do I need?
 
-The result is in `out/<version>[-hoc-<tag>]/SD_CARD`, with `SHA256SUMS` and
-`BUILD.txt` (what went in).
+[**aks796.github.io/xenosphere**](https://aks796.github.io/xenosphere/) finds
+it for you. On the Switch, System Settings › System shows the version line, for
+example `20.1.0|AMS 1.12.2|E`: the number after `AMS` is your Atmosphère
+version. Every release is also on the
+[releases page](https://github.com/aks796/xenosphere/releases), tagged with the
+Atmosphère version it is for.
 
-## What it changes
+Each release has up to three zips (not every release has all three; the page
+above shows which):
 
-Only the kernel (mesosphere) and the Loader are rebuilt, from the release's own
-source with the series in `patches/<version>/`. The other parts of package3
-are byte for byte the official release zip's. Each change is for named
-programs only; the system and every other program are laid out exactly as by
-the official release.
-
-| Change | For | Releases |
-| --- | --- | --- |
-| Vita layout: the 0x80000000-0xBFFFFFFF guest window free, a 1664 MiB heap, physical memory in the alias region, code not slid | 32-bit programs whose NPDM name starts with `vita32` (Vista) | all |
-| 3DS layout: code at 0x40000000, 0x00100000-0x3FFFFFFF free for 3DS memory | 32-bit programs named `ctr32*` (Dekopon-32; 3ds2hos too, for retail games, once it takes such a name) | all |
-| Big 32-bit heap: Vista's layout, but the heap runs 0x18000000-0xC0000000 (2688 MiB), as no guest window is kept | 32-bit programs named `big32*` (android32 ports built with `PORT_BIG_HEAP=1`) | all |
-| Autorun's low window (its `low-window.patch`, unchanged) | Autorun's 39-bit program 0548EABB35576000 | 1.12.x |
-
-Autorun's patch is written for Atmosphère 1.12.1 and Autorun only supports
-1.12.x, so the older releases leave it out. Carafe needs no kernel or Loader
-change (it runs fixed-address games in a stock 32-bit process), so it works
-with every build here as it does on the official release.
-
-## Tinfoil
-
-`--tinfoil` adds the one change in jecoteco's Atmosphere-Tinfoil-Patched builds
-that alters the kernel: it no longer writes each thread's CPU time into the
-thread's TLS (offset 0x108) at every thread switch. Atmosphère has written it
-since 1.10.0 (firmware 21.0.0); 1.9.x builds need nothing and are left as they
-are. Nothing else changes, the browser included.
-
-## Memory for custom sysmodules
-
-Atmosphère 1.12.1 gives custom sysmodules 40 MB again on firmware 23.0.0 and
-newer, by shrinking the browser applets (Loader patches for the 23.x browser
-builds) so they still run. These builds keep that unchanged. On firmware
-21.x-22.x Atmosphère still reserves 7 MB; the Memory Kit change that takes
-more breaks the browser, so it is not offered here.
+| Zip | For |
+| --- | --- |
+| `xenosphere-<version>.zip` | Everyone. |
+| `xenosphere-<version>-hoc-<tag>.zip` | Also everyone; adds Horizon-OC's loader (`atmosphere/kips/hoc.kip`), which starts with Horizon-OC's default settings. |
+| `…-tinfoil.zip` | Only if you use Tinfoil (see [Tinfoil](#tinfoil)). |
 
 ## Installing
 
-Copy `SD_CARD/atmosphere` over the card's `atmosphere` folder (keep a copy of
-the old `package3`, `mesosphere.bin` and `kips`).
+1. Copy the zip's `atmosphere` folder onto the SD card, merging it with the one
+   there. Keep a copy of your old `package3`, `mesosphere.bin` and `kips`.
+2. Restart the Switch.
 
-- `atmosphere/package3`: the package3 itself.
-- `atmosphere/mesosphere.bin`: the same kernel again. Fusee loads this file in
-  place of package3's kernel when it exists, and Autorun's Quick setup puts
-  its own there (which has no Vita or 3DS layout), so this one replaces it.
-  If Autorun's Quick setup runs again, copy this file back.
-- `atmosphere/kips/hoc.kip` (with `--hoc`): Horizon-OC's loader with the same
-  Loader changes, uncompressed (hoc-clk edits its settings in place). It
-  starts with Horizon-OC's default settings: set them again in hoc-clk.
+- **Hekate:** the boot entry keeps `fss0=atmosphere/package3` (or `pkg3=`), has
+  no `kernel=` line (it would replace this kernel), and keeps
+  `kip1=atmosphere/kips/hoc.kip` for Horizon-OC. Fusée needs no change.
+- **`mesosphere.bin`** is the same kernel again: Fusée loads it in place of
+  package3's kernel when it exists. Autorun's Quick setup writes its own there
+  (without these layouts), so copy this one back if it runs again.
+- **Updating Atmosphère** with its official zip puts its own `package3` back:
+  install the Xenosphere for the new version afterwards. Vista says when it is
+  missing.
+- To check that Vista's layout is active, the first line of Vista's
+  `vita3k.log` reads `Heap: region 0x18000000 (+1664 MiB)`.
 
-Hekate: the boot entry keeps `fss0=atmosphere/package3` (or `pkg3=`), must not
-have a `kernel=` line (it would replace this kernel), and keeps
-`kip1=atmosphere/kips/hoc.kip` for Horizon-OC. Fusee: nothing to change.
+## What it changes
 
-To check Vista's layout is active, the first line of `vita3k.log` says
-`Heap: region 0x18000000 (+1664 MiB)`.
+| Change | For | Releases |
+| --- | --- | --- |
+| Vita layout: the guest window 0x80000000-0xBFFFFFFF free, a 1664 MiB heap, physical memory in the alias region, code not slid | 32-bit programs whose NPDM name starts with `vita32` (Vista) | all |
+| 3DS layout: code at 0x40000000, 0x00100000-0x3FFFFFFF free for 3DS memory | 32-bit programs named `ctr32*` (the 3DS port) | all |
+| Big 32-bit heap: Vista's layout without a guest window, so the heap runs 0x18000000-0xC0000000 (2688 MiB) | 32-bit programs named `big32*` (android32 ports built with `PORT_BIG_HEAP=1`) | all |
+| Autorun's low window (its `low-window.patch`, unchanged) | Autorun's 39-bit program 0548EABB35576000 | 1.12.x |
 
-## Horizon-OC
+Autorun's patch is written for 1.12.1 and Autorun supports only 1.12.x, so the
+older releases leave it out. Carafe needs no change (it runs fixed-address
+games in a stock 32-bit process) and works with every build.
 
-Horizon-OC's repository carries its Loader's source
-(`Source/Atmosphere/stratosphere/loader`). `--hoc TAG` takes it from that tag,
-puts the series' Loader changes on it and builds it against the chosen
-Atmosphère's libraries, as Autorun's build does. Each Horizon-OC release is
-made for one Atmosphère release (its release notes say which); a pair that
-does not fit fails to compile. Checked pairs:
+Memory for custom sysmodules is as on the official release: 40 MB on firmware
+23.0.0 and newer (Atmosphère 1.12.1's browser changes), 7 MB on 21.x-22.x.
 
-| Atmosphère | Horizon-OC |
-| --- | --- |
-| 1.12.2 | 2.6.1 |
-| 1.12.1 | 2.6.0-rel |
-| 1.11.2 | 2.5.1 |
-| 1.11.1 | 2.4.1 |
-| 1.11.0 | 1.2.0 |
-| 1.10.2 | 1.1.0 |
+### Tinfoil
 
-Horizon-OC's first release (0.26) is from January 2026, so Atmosphère 1.9.1 to
-1.10.1 have none; it went from 2.5.1 (for 1.11.2) to 2.6.0-rel (for 1.12.1),
-so 1.12.0 has none either. sys-clk needs no change: it is a sysmodule, not
-part of package3, and works with every build here (up to the stock clock
-limits; going past them is what Horizon-OC's loader does).
+The Tinfoil zips add the one kernel change of jecoteco's
+Atmosphere-Tinfoil-Patched builds: the kernel stops writing each thread's CPU
+time into its TLS (offset 0x108) at every thread switch, as Atmosphère has done
+since 1.10.0. The 1.9.x releases need nothing and have no Tinfoil zip.
 
-## Requirements
+### Horizon-OC
 
-git, Python 3 and Docker with a devkitA64 image (`DEVKITA64_IMAGE`; a native
-arm64 one is used when there is one). The builder clones what it needs into
-`work/` (Atmosphère as a partial clone unless `ATMOSPHERE_REPO` points at one,
-libnx, Horizon-OC) and downloads the official release zip from GitHub. libnx is
-built as it was on the day the release was tagged (the release's Loader needs
-its libnx; Autorun's build pins the same one for 1.12.1). A build takes about
-7 minutes and 2 GB in `work/`, removed afterwards unless `--keep`.
-`BUILD_JOBS` sets the parallel compiles (default 4; each takes ~350 MB of
-memory, and on a Mac short of disk, swap grows with them).
+The `-hoc` zips build Horizon-OC's Loader from its own source, with the same
+Loader changes, for the Atmosphère release it was made for:
 
-libnx from before February 2026 (the one Atmosphère 1.9.x-1.10.x were made
-with) does not compile with devkitA64 r29.1 or newer, whose newlib lock no
-longer has `thread_tag`; the builder puts libnx's own change for that
-(a70e0f01, with its fix 7644c9b2) on such a libnx, and `BUILD.txt` says so.
+| Atmosphère | 1.12.2 | 1.12.1 | 1.11.2 | 1.11.1 | 1.11.0 | 1.10.2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Horizon-OC | 2.6.1 | 2.6.0-rel | 2.5.1 | 2.4.1 | 1.2.0 | 1.1.0 |
 
-Inside the container the trees are compiled at `/atmosphere`, `/horizon-oc`
-and `/libnx`, so the paths that asserts leave in the Loader do not name the
-folder the builder is in, and a release builds to the same bytes on any
-machine with the same image.
+Horizon-OC's first release is from January 2026, so 1.9.1-1.10.1 have none,
+and it skipped 1.12.0. sys-clk needs no change and works with every build, up
+to the stock clock limits.
 
-On a Mac, Docker Desktop's VM keeps files it saw through the shared folder
-open after they are deleted, so each removed build tree would keep its ~2 GB.
-After a build the builder drops the VM's file cache (a privileged container
-running `echo 3 > /proc/sys/vm/drop_caches`), which frees it; running
-containers are not affected.
+## Building
 
-## A new Atmosphère release
+Needs git, Python 3 and Docker with a devkitA64 image (`DEVKITA64_IMAGE`; a
+native arm64 one when there is one).
+
+```sh
+./build.py 1.12.2                 # Atmosphère 1.12.2, stock Loader
+./build.py 1.12.2 --hoc 2.6.1     # with Horizon-OC 2.6.1's loader as hoc.kip
+./build.py 1.12.2 --tinfoil       # with the Tinfoil change
+```
+
+The result is in `out/<version>[-hoc-<tag>]/SD_CARD`, with `SHA256SUMS` and
+`BUILD.txt` (what went in). The builder clones Atmosphère, libnx (as it was on
+the day the release was tagged) and Horizon-OC into `work/`, and downloads the
+official release zip. A build takes about 7 minutes and 2 GB, removed afterwards
+unless `--keep`; `BUILD_JOBS` sets the parallel compiles (default 4).
+
+- libnx from before February 2026 (Atmosphère 1.9.x-1.10.x) does not compile
+  with devkitA64 r29.1 or newer; the builder applies libnx's own fix (a70e0f01,
+  7644c9b2) and `BUILD.txt` says so.
+- The trees are compiled at `/atmosphere`, `/horizon-oc` and `/libnx` inside
+  the container, so a release builds to the same bytes on any machine with the
+  same image.
+- On a Mac, Docker Desktop's VM keeps deleted files open; after each build the
+  builder drops the VM's file cache so the space comes back.
+
+### A new Atmosphère release
 
 ```sh
 ./port.py 1.12.3 --from 1.12.2    # applies 1.12.2's series in work/port-1.12.3
-./port.py 1.12.3 --export         # once it applies (and builds): patches/1.12.3
+./port.py 1.12.3 --export         # once it applies and builds: patches/1.12.3
 ```
 
-When a patch does not apply, `git am` stops in `work/port-<version>`; resolve
-it there, `git am --continue`, then export. `patches/sources/` holds the
-changes as first written (the 3DS layout on 1.11.1, Autorun's patch on
-1.12.1).
+When a patch does not apply, `git am` stops in `work/port-<version>`: resolve
+it, `git am --continue`, then export. `patches/sources/` keeps the changes as
+first written.
 
-## Credits and licences
+`tools/make_site.py` rebuilds the web page (`docs/`) from the releases, and
+`assets/make_art.py` the icon and banners.
 
-Atmosphère (GPL-2.0, SciresM and contributors). The Vita layout is Vista's
-(aks796); the 3DS layout is Dekopon-32's (aks796). The low window is Autorun's
-(`horizon-wine/mesosphere/low-window.patch`, autorunhq/autorun). Horizon-OC's
-loader is Horizon-OC's (GPL-2.0). libnx (ISC, switchbrew). The patches are
-GPL-2.0, as Atmosphère is.
+## Credits and licence
+
+- [aks796](https://github.com/aks796): Xenosphere, and the Vita, 3DS and big
+  32-bit layouts.
+- [Atmosphère](https://github.com/Atmosphere-NX/Atmosphere) (SciresM and
+  contributors): everything else in it.
+- Autorun (autorunhq): the low window patch.
+- Horizon-OC: its loader.
+- [libnx](https://github.com/switchbrew/libnx) (switchbrew).
+
+Atmosphère and Horizon-OC are under the GPL-2.0, and so are these patches.
+libnx is under the ISC licence.
