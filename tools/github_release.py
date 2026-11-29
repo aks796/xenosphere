@@ -13,6 +13,8 @@ FW = {'1.9.1': '20.1.0', '1.9.2': '20.2.0', '1.9.3': '20.3.0', '1.9.4': '20.4.0'
       '1.10.0-prerelease': '21.0.0', '1.10.1': '21.1.0', '1.10.2': '21.2.0',
       '1.11.0': '22.0.0', '1.11.1': '22.1.0', '1.11.2': '22.5.0',
       '1.12.0': '23.0.0', '1.12.1': '23.0.0', '1.12.2': '23.5.0'}
+# Used on hardware so far (the notes say so; the rest say they are not tested yet).
+HW_USED = {'1.12.2': 'Used on hardware with Vista.'}
 NO_HOC = {'1.12.0': 'Horizon-OC skipped Atmosphère 1.12.0 (it went from 2.5.1, for 1.11.2, to 2.6.0-rel, for 1.12.1).'}
 def zips_for(v):
     return sorted(z for z in glob.glob('xenosphere-*.zip')
@@ -39,9 +41,12 @@ def notes(v, zips):
     layouts = 'the Vita (`vita32*`), 3DS (`ctr32*`) and big 32-bit heap (`big32*`) layouts' + (', and Autorun\'s low window' if v.startswith('1.12.') else '')
     libnx = '\nlibnx of the day with libnx\'s change for devkitA64 r29.1\'s newlib lock (a70e0f01, 7644c9b2).' if v.startswith(('1.9.', '1.10.')) else ''
     sums = '\n'.join(f'{sha(z)}  {z}' for z in zips)
-    return f'''Xenosphere for **Atmosphère {v}**, firmware up to **{fw}**: one `package3` for Vista (PS Vita), Dekopon-32 (3DS), Autorun (Windows) and android32 ports.
+    tested = HW_USED.get(v, 'Not tested on hardware yet.')
+    return f'''Xenosphere for **Atmosphère {v}**, firmware up to **{fw}**: Atmosphère, extended, for [Vista](https://github.com/aks796/Vista) (PS Vita), a 3DS port in progress, [Autorun](https://github.com/autorunhq/autorun) (Windows) and [android32](https://github.com/aks796/android32) ports.
 
-**Not tested on hardware yet.** Keep a copy of your `atmosphere/package3`, `atmosphere/mesosphere.bin` and `atmosphere/kips` before installing.
+**Not sure this is the one?** [aks796.github.io/xenosphere](https://aks796.github.io/xenosphere/) finds it from the version line in System Settings › System (the number after `AMS`).
+
+**{tested}** Keep a copy of your `atmosphere/package3`, `atmosphere/mesosphere.bin` and `atmosphere/kips` before installing.
 
 | Zip | Horizon-OC | Tinfoil |
 | --- | --- | --- |
@@ -49,7 +54,7 @@ def notes(v, zips):
 
 {hoc_line}{tinfoil_line}
 
-**Installing:** extract the zip to the root of the SD card. Hekate: keep `fss0=atmosphere/package3` (or `pkg3=`), no `kernel=` line, and `kip1=atmosphere/kips/hoc.kip` for Horizon-OC. Fusee: nothing to change. If Autorun's Quick setup runs again, copy `atmosphere/mesosphere.bin` back.
+**Installing:** extract the zip to the root of the SD card, merging the `atmosphere` folder, and restart. On a pack such as HATS, install it over the pack (again after each pack update), and take a zip without `-tinfoil` unless you used a Tinfoil-patched Atmosphère. Hekate: keep `fss0=atmosphere/package3` (or `pkg3=`), no `kernel=` line, and `kip1=atmosphere/kips/hoc.kip` for Horizon-OC. Fusee: nothing to change. If Autorun's Quick setup runs again, copy `atmosphere/mesosphere.bin` back.
 
 Built from the official [Atmosphère {v}](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/{v}) with {n} patches: {layouts}; each applies only to programs with those names. Everything else in `package3` is the official release's.{libnx} The README says what each change does; `atmosphere/xenosphere.txt` in the zip lists what went into the build.
 

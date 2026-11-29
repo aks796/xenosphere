@@ -5,15 +5,26 @@
 Xenosphere is an extended build of Atmosphère. It adds what PS Vita, 3DS,
 Windows and Android software needs to run natively on the Switch, for
 [Vista](https://github.com/aks796/Vista) (PS Vita), a 3DS port in progress,
-[Autorun](https://github.com/autorunhq/autorun) (Windows) and the android32
-ports. Only the kernel (Mesosphère) and the
-Loader are rebuilt, and each change applies only to the programs it names. The system and every other program run exactly as on the
+[Autorun](https://github.com/autorunhq/autorun) (Windows) and the
+[android32](https://github.com/aks796/android32) ports. Only the kernel
+(Mesosphère) and the Loader are rebuilt, and each change applies only to the
+programs it names: the system and every other program run exactly as on the
 official release, and the rest of `package3` is the official one byte for byte.
 
 There is one Xenosphere for each Atmosphère release from 1.9.1 to 1.12.2, with
 or without Horizon-OC's overclocking loader.
 
 **Status:** pre-release. Used on hardware so far: Atmosphère 1.12.2, with Vista.
+
+## Quick start
+
+1. On the Switch, open System Settings › System and note the number after
+   `AMS` (for example `20.1.0|AMS 1.12.2|E` is Atmosphère 1.12.2).
+2. Download the Xenosphere for that version: the
+   [web page](https://aks796.github.io/xenosphere/) picks it, or see the table
+   below.
+3. Copy the zip's `atmosphere` folder onto the SD card, merging it with the one
+   there, and restart the Switch.
 
 ## Which one do I need?
 

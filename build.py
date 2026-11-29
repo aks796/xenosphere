@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build an Atmosphère package3 that serves Vista, 3ds2hos/Dekopon-32 and Autorun.
+"""Build Xenosphere: an Atmosphère package3 for Vista, the 3DS port and Autorun.
 
     build.py AMS_VERSION [--hoc HOC_TAG] [--out DIR]
 
