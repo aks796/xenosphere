@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Xenosphere: a woven X in satin silver on matte black (assets/make_art.py). -->
+  <defs>
+    <radialGradient id="matte" cx="260" cy="180" r="1180" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1e1f23"/><stop offset="0.55" stop-color="#121316"/><stop offset="1" stop-color="#0a0a0c"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.06"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#matte)"/>
+  <rect width="1024" height="1024" filter="url(#grain)"/>
+  <defs>
+    <linearGradient id="satini" x1="0" y1="230" x2="0" y2="794" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f5f6f8"/><stop offset="0.45" stop-color="#c8cbd1"/><stop offset="1" stop-color="#8b8e96"/>
+    </linearGradient>
+    <filter id="lifti" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="13.1"/><feOffset dy="9.0" result="s"/>
+      <feFlood flood-color="#000" flood-opacity="0.6"/><feComposite in2="s" operator="in"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <mask id="underi" maskUnits="userSpaceOnUse" x="112" y="112" width="800" height="800">
+      <rect x="112" y="112" width="800" height="800" fill="#fff"/>
+      <line x1="312" y1="312" x2="712" y2="712" stroke="#000" stroke-width="134"/>
+    </mask>
+  </defs>
+  <g filter="url(#lifti)">
+    <line x1="712" y1="312" x2="312" y2="712" stroke="url(#satini)" stroke-width="82" mask="url(#underi)"/>
+    <line x1="312" y1="312" x2="712" y2="712" stroke="url(#satini)" stroke-width="82"/>
+  </g>
+</svg>

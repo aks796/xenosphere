@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <!-- Xenosphere's banner (assets/make_art.py). -->
+  <defs>
+    <radialGradient id="matte" cx="300" cy="120" r="1300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1e1f23"/><stop offset="0.55" stop-color="#121316"/><stop offset="1" stop-color="#0a0a0c"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.06"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="1280" height="640" fill="url(#matte)"/>
+  <rect width="1280" height="640" filter="url(#grain)"/>
+  <defs>
+    <linearGradient id="satinb" x1="0" y1="172" x2="0" y2="468" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f5f6f8"/><stop offset="0.45" stop-color="#c8cbd1"/><stop offset="1" stop-color="#8b8e96"/>
+    </linearGradient>
+    <filter id="liftb" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="7.0"/><feOffset dy="4.8" result="s"/>
+      <feFlood flood-color="#000" flood-opacity="0.6"/><feComposite in2="s" operator="in"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <mask id="underb" maskUnits="userSpaceOnUse" x="24" y="112" width="416" height="416">
+      <rect x="24" y="112" width="416" height="416" fill="#fff"/>
+      <line x1="128" y1="216" x2="336" y2="424" stroke="#000" stroke-width="72"/>
+    </mask>
+  </defs>
+  <g filter="url(#liftb)">
+    <line x1="336" y1="216" x2="128" y2="424" stroke="url(#satinb)" stroke-width="44" mask="url(#underb)"/>
+    <line x1="128" y1="216" x2="336" y2="424" stroke="url(#satinb)" stroke-width="44"/>
+  </g>
+  <text x="402" y="338" font-family="Avenir Next" font-weight="200" font-size="78" letter-spacing="17" fill="#eef0f3">XENOSPHERE</text>
+  <text x="406" y="392" font-family="Avenir Next" font-weight="400" font-size="23" letter-spacing="0.5" fill="#9a9ea7">One Atmosphère for the programs that run foreign code on the Switch</text>
+  <text x="407" y="440" font-family="Avenir Next" font-weight="500" font-size="14" letter-spacing="5" fill="#666a73">PS VITA  ·  3DS  ·  WINDOWS  ·  ANDROID</text>
+</svg>

@@ -1,5 +1,7 @@
 # Xenosphere
 
+![Xenosphere](assets/banner.png)
+
 One Atmosphère `package3` for the programs that run foreign code on the Switch:
 Vista (PS Vita), Dekopon-32 (3DS), Autorun (Windows) and the android32
 ports, built from the official release for Atmosphère 1.9.1 to
