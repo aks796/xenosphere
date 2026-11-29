@@ -8,7 +8,8 @@ CLI and written into the page, so it needs no API calls of its own.
 
 --releases: the output of `gh api repos/aks796/xenosphere/releases --paginate`
 saved earlier (default: asked now). Writes docs/index.html, and copies
-assets/icon-256.png and assets/banner.png next to it (icon, link preview)."""
+assets/icon-256.png and assets/banner.png next to it (icon, link preview),
+and the release table between the README's markers."""
 
 import argparse
 import json
@@ -130,6 +131,8 @@ input:focus { border-color: #5d626d; box-shadow: 0 0 0 3px rgba(216,219,225,.08)
 }
 .versions button:hover { color: var(--text); border-color: #4a4e57; }
 .versions button[aria-pressed="true"] { color: #0b0c0e; background: var(--accent); border-color: var(--accent); }
+.versions button small { display: block; margin-top: 4px; font-size: 11px; color: var(--dim); }
+.versions button[aria-pressed="true"] small { color: #3b3e45; }
 #result { margin-top: 20px; }
 .card { border: 1px solid var(--line2); border-radius: 14px; background: linear-gradient(180deg, #1a1c20, #141518); padding: 22px 24px; }
 .card .title { font-size: 20px; font-weight: 500; color: var(--text); }
@@ -189,8 +192,8 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: cente
   <section>
     <h2>Step 2</h2>
     <h3>Get the Xenosphere for it</h3>
-    <label for="v">Your Atmosphère version (or paste the whole line)</label>
-    <input id="v" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="1.12.2">
+    <label for="v">Your Atmosphère version, your firmware, or the whole line</label>
+    <input id="v" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="1.12.2 or 20.1.0">
     <div class="versions" id="versions" aria-label="Atmosphère versions"></div>
     <div id="result" aria-live="polite"></div>
   </section>
@@ -203,7 +206,8 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: cente
       <li>Restart the Switch.</li>
       <li>Hekate: the boot entry keeps <code>fss0=atmosphere/package3</code> (or <code>pkg3=</code>), has no <code>kernel=</code> line, and keeps <code>kip1=atmosphere/kips/hoc.kip</code> if you use Horizon-OC. Fusée: nothing to change.</li>
     </ol>
-    <p class="notice">Updating Atmosphère later? Its official zip puts its own <code>package3</code> back, so get the Xenosphere for the new version again. Vista says so when it is missing.</p>
+    <p class="notice">Updating Atmosphère later, or a pack such as HATS? It puts the official <code>package3</code> back, so get the Xenosphere for the new version again. Vista says so when it is missing.</p>
+    <p>Packs such as HATS ship the official Atmosphère: install the Xenosphere for its version over the pack, and take the standard or Horizon-OC zip (the Tinfoil one is only for a Tinfoil-patched Atmosphère).</p>
   </section>
 
   <section>
@@ -223,12 +227,18 @@ const cmp = (a, b) => { const x = parts(a), y = parts(b); for (let i = 0; i < 3;
 const mb = n => n ? (n / 1048576).toFixed(1) + " MB" : "";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
+// "1.12.2" is Atmosphère's version, "20.1.0" a firmware's (theirs start at 13),
+// "20.1.0|AMS 1.12.2|E" both.
 function parse(text) {
-  const t = text.trim();
+  const t = text.trim(), out = { ams: "", fw: "" };
   const ams = t.match(/AMS\s*v?(\d+\.\d+\.\d+)/i);
-  if (ams) return ams[1];
-  const plain = t.match(/^v?(\d+\.\d+\.\d+)/);
-  return plain ? plain[1] : "";
+  const first = t.match(/^v?(\d+\.\d+\.\d+)/);
+  if (ams) out.ams = ams[1];
+  if (first && first[1] !== out.ams) {
+    if (parts(first[1])[0] >= 2) out.fw = first[1];
+    else if (!out.ams) out.ams = first[1];
+  }
+  return out;
 }
 
 function what(b) {
@@ -239,49 +249,97 @@ function what(b) {
   return ["", "The standard build."];
 }
 
-function show(version) {
-  for (const b of list.children) b.setAttribute("aria-pressed", b.dataset.v === version ? "true" : "false");
-  if (!version) { result.innerHTML = ""; return; }
-  const r = RELEASES.find(x => x.atmosphere === version);
-  if (!r) {
-    let msg;
-    if (cmp(version, newest.atmosphere) > 0)
-      msg = `There is no Xenosphere for Atmosphère ${esc(version)} yet: the newest is for ${esc(newest.atmosphere)}. Watch the <a href="https://github.com/__REPO__/releases">releases</a>, or keep Atmosphère ${esc(newest.atmosphere)} for now.`;
-    else if (cmp(version, oldest.atmosphere) < 0)
-      msg = `Xenosphere starts at Atmosphère ${esc(oldest.atmosphere)}. Update Atmosphère first (to ${esc(newest.atmosphere)} if your firmware is ${esc(newest.firmware)} or older), then get the Xenosphere for it.`;
-    else
-      msg = `There is no Xenosphere made for Atmosphère ${esc(version)}. Check the version on the Switch; the ones there are are listed above.`;
-    result.innerHTML = `<div class="card"><p class="notice" style="margin:0">${msg}</p></div>`;
-    return;
-  }
+function card(r, note) {
   const builds = r.builds.slice().sort((a, b) => (a.tinfoil - b.tinfoil) || ((a.hoc !== "") - (b.hoc !== "")));
   const rows = builds.map((b, i) => {
     const [title, why] = b.hoc || b.tinfoil ? what(b) : ["Xenosphere " + r.tag, "The standard build."];
     return `<a class="dl${i === 0 ? " main" : ""}" href="${esc(b.url)}"><span><span class="what">${esc(i === 0 ? "Download: " + title : title)}</span><br><span class="why">${esc(why)}</span></span><span class="size">${mb(b.size)}</span></a>`;
   }).join("");
   const sums = builds.filter(b => b.sha256).map(b => `<div><code>${esc(b.file)}</code> SHA-256 <code>${esc(b.sha256)}</code></div>`).join("");
-  result.innerHTML = `<div class="card">
+  return `<div class="card">
     <div class="title">Xenosphere for Atmosphère ${esc(r.atmosphere)}</div>
     <div class="meta">System firmware up to ${esc(r.firmware || "?")}${r.prerelease ? " · pre-release: not tested on hardware with every version yet" : ""}</div>
+    ${note ? `<p class="notice">${note}</p>` : ""}
     <div class="downloads">${rows}</div>
     <div class="note">All files of this release, and its notes: <a href="${esc(r.page)}">${esc(r.page.replace("https://", ""))}</a></div>
     ${sums ? `<div class="note">${sums}</div>` : ""}
   </div>`;
 }
 
+const notice = msg => `<div class="card"><p class="notice" style="margin:0">${msg}</p></div>`;
+
+function show(q) {
+  for (const b of list.children) b.setAttribute("aria-pressed", q.ams && b.dataset.v === q.ams ? "true" : "false");
+  if (!q.ams && !q.fw) { result.innerHTML = ""; return; }
+  if (q.ams) {
+    const r = RELEASES.find(x => x.atmosphere === q.ams);
+    if (!r) {
+      let msg;
+      if (cmp(q.ams, newest.atmosphere) > 0)
+        msg = `There is no Xenosphere for Atmosphère ${esc(q.ams)} yet: the newest is for ${esc(newest.atmosphere)}. Watch the <a href="https://github.com/__REPO__/releases">releases</a>, or keep Atmosphère ${esc(newest.atmosphere)} for now.`;
+      else if (cmp(q.ams, oldest.atmosphere) < 0)
+        msg = `Xenosphere starts at Atmosphère ${esc(oldest.atmosphere)}. Update Atmosphère first (to ${esc(newest.atmosphere)} if your firmware is ${esc(newest.firmware)} or older), then get the Xenosphere for it.`;
+      else
+        msg = `There is no Xenosphere made for Atmosphère ${esc(q.ams)}. Check the version on the Switch; the ones there are are listed above.`;
+      result.innerHTML = notice(msg);
+      return;
+    }
+    const over = q.fw && r.firmware && cmp(q.fw, r.firmware) > 0
+      ? `Atmosphère ${esc(r.atmosphere)} supports firmware up to ${esc(r.firmware)}, and this Switch reports ${esc(q.fw)}: update Atmosphère first, then get the Xenosphere for it.` : "";
+    result.innerHTML = card(r, over);
+    return;
+  }
+  // Only the firmware: the releases whose Atmosphère supports it, the newest first.
+  const fits = RELEASES.filter(r => r.firmware && cmp(q.fw, r.firmware) <= 0);
+  if (!fits.length) {
+    result.innerHTML = notice(`No Atmosphère release here supports firmware ${esc(q.fw)} yet: the newest, ${esc(newest.atmosphere)}, goes up to ${esc(newest.firmware)}. Watch the <a href="https://github.com/__REPO__/releases">releases</a>.`);
+    return;
+  }
+  const range = fits.length > 1 ? `Atmosphère ${esc(fits[fits.length - 1].atmosphere)} to ${esc(fits[0].atmosphere)} support firmware ${esc(q.fw)}.` : `Atmosphère ${esc(fits[0].atmosphere)} supports firmware ${esc(q.fw)}.`;
+  result.innerHTML = card(fits[0], `${range} Already on Atmosphère? Take the Xenosphere for the version you run (the number after AMS, or tap it above); setting up, take this one with Atmosphère ${esc(fits[0].atmosphere)}.`);
+}
+
 for (const r of RELEASES) {
   const b = document.createElement("button");
-  b.type = "button"; b.textContent = r.atmosphere; b.dataset.v = r.atmosphere;
-  b.addEventListener("click", () => { input.value = r.atmosphere; show(r.atmosphere); });
+  b.type = "button"; b.dataset.v = r.atmosphere; b.title = "Firmware up to " + r.firmware;
+  b.innerHTML = `${esc(r.atmosphere)}<small>fw \u2264 ${esc(r.firmware)}</small>`;
+  b.addEventListener("click", () => { input.value = r.atmosphere; show({ ams: r.atmosphere, fw: "" }); });
   list.appendChild(b);
 }
 input.addEventListener("input", () => show(parse(input.value)));
-const fromUrl = new URLSearchParams(location.search).get("ams");
+const query = new URLSearchParams(location.search), fromUrl = query.get("ams") || query.get("fw");
 if (fromUrl) { input.value = fromUrl; show(parse(fromUrl)); }
 </script>
 </body>
 </html>
 """
+
+
+README_START, README_END = "<!-- releases: tools/make_site.py -->", "<!-- /releases -->"
+
+
+def readme_table(data):
+    rows = ["| Atmosphère | Firmware | Zips |", "| --- | --- | --- |"]
+    for r in data:
+        kinds = []
+        for b in r["builds"]:
+            k = ("Horizon-OC " + b["hoc"]) if b["hoc"] else "standard"
+            if b["tinfoil"]:
+                k += " + Tinfoil"
+            kinds.append(k)
+        rows.append(f"| [{r['atmosphere']}]({r['page']}) | up to {r['firmware']} | {', '.join(kinds)} |")
+    return "\n".join(rows)
+
+
+def update_readme(data):
+    path = os.path.join(ROOT, "README.md")
+    text = open(path, encoding="utf-8").read()
+    if README_START not in text:
+        return False
+    a, b = text.index(README_START) + len(README_START), text.index(README_END)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text[:a] + "\n" + readme_table(data) + "\n" + text[b:])
+    return True
 
 
 def main():
@@ -299,7 +357,8 @@ def main():
         f.write(page)
     shutil.copyfile(os.path.join(ROOT, "assets", "icon-256.png"), os.path.join(docs, "icon.png"))
     shutil.copyfile(os.path.join(ROOT, "assets", "banner.png"), os.path.join(docs, "banner.png"))
-    print(f"docs/index.html: {len(data)} releases, {sum(len(r['builds']) for r in data)} downloads")
+    print(f"docs/index.html: {len(data)} releases, {sum(len(r['builds']) for r in data)} downloads"
+          + ("; README's table updated" if update_readme(data) else ""))
 
 
 if __name__ == "__main__":

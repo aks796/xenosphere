@@ -23,8 +23,29 @@ version. Every release is also on the
 [releases page](https://github.com/aks796/xenosphere/releases), tagged with the
 Atmosphère version it is for.
 
-Each release has up to three zips (not every release has all three; the page
-above shows which):
+Or by firmware, the first number of that line (Atmosphère supports every
+firmware up to the one in the table):
+
+<!-- releases: tools/make_site.py -->
+| Atmosphère | Firmware | Zips |
+| --- | --- | --- |
+| [1.12.2](https://github.com/aks796/xenosphere/releases/tag/1.12.2) | up to 23.5.0 | Horizon-OC 2.6.1, Horizon-OC 2.6.1 + Tinfoil |
+| [1.12.1](https://github.com/aks796/xenosphere/releases/tag/1.12.1) | up to 23.0.0 | Horizon-OC 2.6.0-rel, Horizon-OC 2.6.0-rel + Tinfoil |
+| [1.12.0](https://github.com/aks796/xenosphere/releases/tag/1.12.0) | up to 23.0.0 | standard, standard + Tinfoil |
+| [1.11.2](https://github.com/aks796/xenosphere/releases/tag/1.11.2) | up to 22.5.0 | Horizon-OC 2.5.1, Horizon-OC 2.5.1 + Tinfoil |
+| [1.11.1](https://github.com/aks796/xenosphere/releases/tag/1.11.1) | up to 22.1.0 | Horizon-OC 2.4.1, Horizon-OC 2.4.1 + Tinfoil |
+| [1.11.0](https://github.com/aks796/xenosphere/releases/tag/1.11.0) | up to 22.0.0 | standard, Horizon-OC 1.2.0, Horizon-OC 1.2.0 + Tinfoil |
+| [1.10.2](https://github.com/aks796/xenosphere/releases/tag/1.10.2) | up to 21.2.0 | standard, Horizon-OC 1.1.0, Horizon-OC 1.1.0 + Tinfoil |
+| [1.10.1](https://github.com/aks796/xenosphere/releases/tag/1.10.1) | up to 21.1.0 | standard, standard + Tinfoil |
+| [1.10.0](https://github.com/aks796/xenosphere/releases/tag/1.10.0-prerelease) | up to 21.0.0 | standard, standard + Tinfoil |
+| [1.9.5](https://github.com/aks796/xenosphere/releases/tag/1.9.5) | up to 20.5.0 | standard |
+| [1.9.4](https://github.com/aks796/xenosphere/releases/tag/1.9.4) | up to 20.4.0 | standard |
+| [1.9.3](https://github.com/aks796/xenosphere/releases/tag/1.9.3) | up to 20.3.0 | standard |
+| [1.9.2](https://github.com/aks796/xenosphere/releases/tag/1.9.2) | up to 20.2.0 | standard |
+| [1.9.1](https://github.com/aks796/xenosphere/releases/tag/1.9.1) | up to 20.1.0 | standard |
+<!-- /releases -->
+
+Each release has up to three zips (not every release has all three):
 
 | Zip | For |
 | --- | --- |
@@ -47,6 +68,10 @@ above shows which):
 - **Updating Atmosphère** with its official zip puts its own `package3` back:
   install the Xenosphere for the new version afterwards. Vista says when it is
   missing.
+- **Packs such as HATS** ship the official Atmosphère. Install the Xenosphere for
+  its version over the pack, and again after updating the pack. Take the
+  standard or Horizon-OC zip: the Tinfoil one is only for a Tinfoil-patched
+  Atmosphère.
 - To check that Vista's layout is active, the first line of Vista's
   `vita3k.log` reads `Heap: region 0x18000000 (+1664 MiB)`.
 
