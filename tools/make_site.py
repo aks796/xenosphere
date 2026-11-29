@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
@@ -67,7 +68,12 @@ def site_data(raw):
     return out
 
 
-MARK = """<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="s" x1="0" y1="10" x2="0" y2="110" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f5f6f8"/><stop offset=".45" stop-color="#c8cbd1"/><stop offset="1" stop-color="#8b8e96"/></linearGradient><mask id="u" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><rect width="120" height="120" fill="#fff"/><line x1="23" y1="23" x2="97" y2="97" stroke="#000" stroke-width="27"/></mask></defs><line x1="97" y1="23" x2="23" y2="97" stroke="url(#s)" stroke-width="15" mask="url(#u)"/><line x1="23" y1="23" x2="97" y2="97" stroke="url(#s)" stroke-width="15"/></svg>"""
+def site_mark():
+    """The page's mark: assets/make_art.py's own UFO, at 120 px."""
+    sys.path.insert(0, os.path.join(ROOT, "assets"))
+    from make_art import mark
+    return '<svg viewBox="0 0 120 120" aria-hidden="true">' + mark(60, 44, 0.172, "w") + "</svg>"
+
 
 PAGE = r"""<!doctype html>
 <html lang="en">
@@ -96,7 +102,7 @@ body {
 main { max-width: 880px; margin: 0 auto; padding: 56px 20px 72px; }
 a { color: var(--accent); }
 header { display: flex; align-items: center; gap: 26px; margin-bottom: 52px; }
-header svg { width: 84px; height: 84px; flex: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
+header svg { width: 96px; height: 96px; flex: none; }
 h1 { margin: 0; font-weight: 200; font-size: clamp(34px, 7vw, 54px); letter-spacing: .32em; line-height: 1.05; }
 header p { margin: 8px 0 0; color: var(--soft); }
 section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 30px; margin: 18px 0; }
@@ -149,9 +155,9 @@ code { font: 500 14px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color
 footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: center; }
 @media (max-width: 640px) {
   main { padding: 36px 16px 56px; }
-  header { gap: 16px; margin-bottom: 34px; }
-  header svg { width: 58px; height: 58px; }
-  h1 { letter-spacing: .2em; }
+  header { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 34px; }
+  header svg { width: 72px; height: 72px; margin-left: -8px; }
+  h1 { font-size: clamp(26px, 8.4vw, 40px); letter-spacing: .2em; }
   section { padding: 22px 18px; }
   .parts { grid-template-columns: 1fr; }
   .line { font-size: 15px; }
@@ -284,7 +290,7 @@ def main():
     args = ap.parse_args()
     data = site_data(releases(args.releases))
     import datetime
-    page = (PAGE.replace("__MARK__", MARK).replace("__REPO__", REPO)
+    page = (PAGE.replace("__MARK__", site_mark()).replace("__REPO__", REPO)
             .replace("__DATE__", datetime.date.today().isoformat())
             .replace("__DATA__", json.dumps(data, indent=1)))
     docs = os.path.join(ROOT, "docs")

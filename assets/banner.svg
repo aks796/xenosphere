@@ -13,22 +13,28 @@
   <rect width="1280" height="640" fill="url(#matte)"/>
   <rect width="1280" height="640" filter="url(#grain)"/>
   <defs>
-    <linearGradient id="satinb" x1="0" y1="172" x2="0" y2="468" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#f5f6f8"/><stop offset="0.45" stop-color="#c8cbd1"/><stop offset="1" stop-color="#8b8e96"/>
+    <linearGradient id="satinb" x1="0" y1="235.5" x2="0" y2="325.8" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f5f6f8"/><stop offset="0.5" stop-color="#c8cbd1"/><stop offset="1" stop-color="#8b8e96"/>
     </linearGradient>
+    <linearGradient id="beamb" x1="0" y1="318.92" x2="0" y2="448.35" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#dfe6f5" stop-opacity="0.26"/><stop offset="1" stop-color="#dfe6f5" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="softb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.1"/></filter>
     <filter id="liftb" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="7.0"/><feOffset dy="4.8" result="s"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="6.0"/><feOffset dy="4.3" result="s"/>
       <feFlood flood-color="#000" flood-opacity="0.6"/><feComposite in2="s" operator="in"/>
       <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <mask id="underb" maskUnits="userSpaceOnUse" x="24" y="112" width="416" height="416">
-      <rect x="24" y="112" width="416" height="416" fill="#fff"/>
-      <line x1="128" y1="216" x2="336" y2="424" stroke="#000" stroke-width="72"/>
+    <mask id="cutb" maskUnits="userSpaceOnUse" x="60.0" y="171.0" width="344.0" height="301.0">
+      <rect x="60.0" y="171.0" width="344.0" height="301.0" fill="#fff"/>
+      <path d="M 103.0 300.0 Q 232.0 249.26 361.0 300.0 Q 232.0 348.15999999999997 103.0 300.0 Z" fill="#000" stroke="#000" stroke-width="11.2"/>
     </mask>
   </defs>
+  <path d="M 200.18 318.92 L 263.82 318.92 L 320.15 448.35 L 143.85 448.35 Z" fill="url(#beamb)" filter="url(#softb)"/>
   <g filter="url(#liftb)">
-    <line x1="336" y1="216" x2="128" y2="424" stroke="url(#satinb)" stroke-width="44" mask="url(#underb)"/>
-    <line x1="128" y1="216" x2="336" y2="424" stroke="url(#satinb)" stroke-width="44"/>
+    <path d="M 176.96 287.1 A 55.04 49.88 0 0 1 287.04 287.1 Z" fill="url(#satinb)" mask="url(#cutb)"/>
+    <path d="M 103.0 300.0 Q 232.0 249.26 361.0 300.0 Q 232.0 348.15999999999997 103.0 300.0 Z" fill="url(#satinb)"/>
+    <path d="M 115.9 301.72 Q 232.0 311.18 348.1 301.72" fill="none" stroke="#0c0d10" stroke-width="3.0" stroke-linecap="round"/>
   </g>
   <text x="402" y="338" font-family="Avenir Next" font-weight="200" font-size="78" letter-spacing="17" fill="#eef0f3">XENOSPHERE</text>
   <text x="406" y="392" font-family="Avenir Next" font-weight="400" font-size="23" letter-spacing="0.5" fill="#9a9ea7">One Atmosphère for the programs that run foreign code on the Switch</text>

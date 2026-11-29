@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <!-- Xenosphere: a woven X in satin silver on matte black (assets/make_art.py). -->
+  <!-- Xenosphere: a UFO in satin silver on matte black (assets/make_art.py). -->
   <defs>
     <radialGradient id="matte" cx="260" cy="180" r="1180" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#1e1f23"/><stop offset="0.55" stop-color="#121316"/><stop offset="1" stop-color="#0a0a0c"/>
@@ -13,21 +13,27 @@
   <rect width="1024" height="1024" fill="url(#matte)"/>
   <rect width="1024" height="1024" filter="url(#grain)"/>
   <defs>
-    <linearGradient id="satini" x1="0" y1="230" x2="0" y2="794" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#f5f6f8"/><stop offset="0.45" stop-color="#c8cbd1"/><stop offset="1" stop-color="#8b8e96"/>
+    <linearGradient id="satini" x1="0" y1="280.0" x2="0" y2="490.0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f5f6f8"/><stop offset="0.5" stop-color="#c8cbd1"/><stop offset="1" stop-color="#8b8e96"/>
     </linearGradient>
+    <linearGradient id="beami" x1="0" y1="474.0" x2="0" y2="775.0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#dfe6f5" stop-opacity="0.26"/><stop offset="1" stop-color="#dfe6f5" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="softi" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5.0"/></filter>
     <filter id="lifti" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="13.1"/><feOffset dy="9.0" result="s"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14.0"/><feOffset dy="10.0" result="s"/>
       <feFlood flood-color="#000" flood-opacity="0.6"/><feComposite in2="s" operator="in"/>
       <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <mask id="underi" maskUnits="userSpaceOnUse" x="112" y="112" width="800" height="800">
-      <rect x="112" y="112" width="800" height="800" fill="#fff"/>
-      <line x1="312" y1="312" x2="712" y2="712" stroke="#000" stroke-width="134"/>
+    <mask id="cuti" maskUnits="userSpaceOnUse" x="112.0" y="130.0" width="800.0" height="700.0">
+      <rect x="112.0" y="130.0" width="800.0" height="700.0" fill="#fff"/>
+      <path d="M 212.0 430.0 Q 512.0 312.0 812.0 430.0 Q 512.0 542.0 212.0 430.0 Z" fill="#000" stroke="#000" stroke-width="26.0"/>
     </mask>
   </defs>
+  <path d="M 438.0 474.0 L 586.0 474.0 L 717.0 775.0 L 307.0 775.0 Z" fill="url(#beami)" filter="url(#softi)"/>
   <g filter="url(#lifti)">
-    <line x1="712" y1="312" x2="312" y2="712" stroke="url(#satini)" stroke-width="82" mask="url(#underi)"/>
-    <line x1="312" y1="312" x2="712" y2="712" stroke="url(#satini)" stroke-width="82"/>
+    <path d="M 384.0 400.0 A 128.0 116.0 0 0 1 640.0 400.0 Z" fill="url(#satini)" mask="url(#cuti)"/>
+    <path d="M 212.0 430.0 Q 512.0 312.0 812.0 430.0 Q 512.0 542.0 212.0 430.0 Z" fill="url(#satini)"/>
+    <path d="M 242.0 434.0 Q 512.0 456.0 782.0 434.0" fill="none" stroke="#0c0d10" stroke-width="7.0" stroke-linecap="round"/>
   </g>
 </svg>
