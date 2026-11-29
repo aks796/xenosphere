@@ -100,7 +100,7 @@ since 1.10.0. The 1.9.x releases need nothing and have no Tinfoil zip.
 
 ### Horizon-OC
 
-The `-hoc` zips build Horizon-OC's Loader from its own source, with the same
+The `-hoc` zips build [Horizon-OC](https://github.com/Horizon-OC/Horizon-OC)'s Loader from its own source, with the same
 Loader changes, for the Atmosphère release it was made for:
 
 | Atmosphère | 1.12.2 | 1.12.1 | 1.11.2 | 1.11.1 | 1.11.0 | 1.10.2 |
@@ -158,7 +158,7 @@ first written.
 - [Atmosphère](https://github.com/Atmosphere-NX/Atmosphere) (SciresM and
   contributors): everything else in it.
 - [Autorun](https://github.com/autorunhq/autorun): the low window patch.
-- Horizon-OC: its loader.
+- [Horizon-OC](https://github.com/Horizon-OC/Horizon-OC): its loader.
 - [libnx](https://github.com/switchbrew/libnx) (switchbrew).
 
 Atmosphère and Horizon-OC are under the GPL-2.0, and so are these patches.
