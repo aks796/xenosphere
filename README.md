@@ -169,7 +169,7 @@ running natively: a 32-bit toolchain ([libnx32](https://github.com/aks796/libnx3
 Mesa and [ffmpeg32](https://github.com/aks796/ffmpeg32)),
 [Vista](https://github.com/aks796/Vista) for PS Vita games, and the
 [android32](https://github.com/aks796/android32) ports. It is all free. If it
-is useful to you, you can support it on [Ko-fi](https://ko-fi.com/aks596).
+is useful to you, you can support it on [Ko-fi](https://ko-fi.com/aks796).
 
 ## Credits and licence
 
