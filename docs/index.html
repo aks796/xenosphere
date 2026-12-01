@@ -161,7 +161,7 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: cente
     <p>Xenosphere is Atmosphère's own release with its kernel and Loader rebuilt for <a href="https://github.com/aks796/Vista">Vista</a> (PS Vita), a 3DS port in progress, <a href="https://github.com/autorunhq/autorun">Autorun</a> (Windows) and the <a href="https://github.com/aks796/android32">android32</a> ports. Each change applies only to the programs it names: the system and every other program run exactly as on the official release. Its source and build scripts are on <a href="https://github.com/aks796/xenosphere">GitHub</a>.</p>
   </section>
 
-  <footer>Made by <a href="https://github.com/aks796">aks796</a>, who brought native 32-bit software to the Switch. Free, and supported on <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>Xenosphere is made from <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) and is not an Atmosphère release. Built 2026-11-29.</footer>
+  <footer>Made by <a href="https://github.com/aks796">aks796</a>, who brought native 32-bit software to the Switch. Free, and supported on <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>Xenosphere is made from <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) and is not an Atmosphère release. Built 2026-12-01.</footer>
 </main>
 
 <script>
@@ -170,22 +170,38 @@ const RELEASES = [
   "tag": "1.12.2",
   "atmosphere": "1.12.2",
   "firmware": "23.5.0",
-  "prerelease": true,
+  "prerelease": false,
   "page": "https://github.com/aks796/xenosphere/releases/tag/1.12.2",
   "builds": [
    {
+    "file": "xenosphere-1.12.2.zip",
+    "url": "https://github.com/aks796/xenosphere/releases/download/1.12.2/xenosphere-1.12.2.zip",
+    "size": 2087253,
+    "sha256": "50f8cec648781f09cb913f37af034679224f20b6f3433f2ec1060076f704b38b",
+    "hoc": "",
+    "tinfoil": false
+   },
+   {
     "file": "xenosphere-1.12.2-hoc-2.6.1.zip",
     "url": "https://github.com/aks796/xenosphere/releases/download/1.12.2/xenosphere-1.12.2-hoc-2.6.1.zip",
-    "size": 2278901,
-    "sha256": "62ba15634c2f212bec0adbcb29628285dfeca0d75dfbc79553942981240346d3",
+    "size": 2275198,
+    "sha256": "7e532eb16e394ce5f4fd5bb1baa86ee88c331ee8971cf46a29da8878ea2eb4e1",
     "hoc": "2.6.1",
     "tinfoil": false
    },
    {
+    "file": "xenosphere-1.12.2-tinfoil.zip",
+    "url": "https://github.com/aks796/xenosphere/releases/download/1.12.2/xenosphere-1.12.2-tinfoil.zip",
+    "size": 2087234,
+    "sha256": "91e38786a43668978c8876ae49df64ee26d30254fc7deb20f8760a066a94d8af",
+    "hoc": "",
+    "tinfoil": true
+   },
+   {
     "file": "xenosphere-1.12.2-hoc-2.6.1-tinfoil.zip",
     "url": "https://github.com/aks796/xenosphere/releases/download/1.12.2/xenosphere-1.12.2-hoc-2.6.1-tinfoil.zip",
-    "size": 2278942,
-    "sha256": "464f21b78ed2110bd73efa1761c43728463f83d89c372e57d1dc553f03db6ece",
+    "size": 2275175,
+    "sha256": "fc51266ccb9d54d9a64315502dc8e985a8f14baeab0a15f93f13ca4c797d0a37",
     "hoc": "2.6.1",
     "tinfoil": true
    }
@@ -195,7 +211,7 @@ const RELEASES = [
   "tag": "1.12.1",
   "atmosphere": "1.12.1",
   "firmware": "23.0.0",
-  "prerelease": true,
+  "prerelease": false,
   "page": "https://github.com/aks796/xenosphere/releases/tag/1.12.1",
   "builds": [
    {
@@ -220,7 +236,7 @@ const RELEASES = [
   "tag": "1.12.0",
   "atmosphere": "1.12.0",
   "firmware": "23.0.0",
-  "prerelease": true,
+  "prerelease": false,
   "page": "https://github.com/aks796/xenosphere/releases/tag/1.12.0",
   "builds": [
    {
@@ -245,7 +261,7 @@ const RELEASES = [
   "tag": "1.11.2",
   "atmosphere": "1.11.2",
   "firmware": "22.5.0",
-  "prerelease": true,
+  "prerelease": false,
   "page": "https://github.com/aks796/xenosphere/releases/tag/1.11.2",
   "builds": [
    {
@@ -270,7 +286,7 @@ const RELEASES = [
   "tag": "1.11.1",
   "atmosphere": "1.11.1",
   "firmware": "22.1.0",
-  "prerelease": true,
+  "prerelease": false,
   "page": "https://github.com/aks796/xenosphere/releases/tag/1.11.1",
   "builds": [
    {
@@ -295,7 +311,7 @@ const RELEASES = [
   "tag": "1.11.0",
   "atmosphere": "1.11.0",
   "firmware": "22.0.0",
-  "prerelease": true,
+  "prerelease": false,
   "page": "https://github.com/aks796/xenosphere/releases/tag/1.11.0",
   "builds": [
    {
@@ -328,7 +344,7 @@ const RELEASES = [
   "tag": "1.10.2",
   "atmosphere": "1.10.2",
   "firmware": "21.2.0",
-  "prerelease": true,
+  "prerelease": false,
   "page": "https://github.com/aks796/xenosphere/releases/tag/1.10.2",
   "builds": [
    {
@@ -361,7 +377,7 @@ const RELEASES = [
   "tag": "1.10.1",
   "atmosphere": "1.10.1",
   "firmware": "21.1.0",
-  "prerelease": true,
+  "prerelease": false,
   "page": "https://github.com/aks796/xenosphere/releases/tag/1.10.1",
   "builds": [
    {
@@ -411,7 +427,7 @@ const RELEASES = [
   "tag": "1.9.5",
   "atmosphere": "1.9.5",
   "firmware": "20.5.0",
-  "prerelease": true,
+  "prerelease": false,
   "page": "https://github.com/aks796/xenosphere/releases/tag/1.9.5",
   "builds": [
    {
@@ -428,7 +444,7 @@ const RELEASES = [
   "tag": "1.9.4",
   "atmosphere": "1.9.4",
   "firmware": "20.4.0",
-  "prerelease": true,
+  "prerelease": false,
   "page": "https://github.com/aks796/xenosphere/releases/tag/1.9.4",
   "builds": [
    {
@@ -445,7 +461,7 @@ const RELEASES = [
   "tag": "1.9.3",
   "atmosphere": "1.9.3",
   "firmware": "20.3.0",
-  "prerelease": true,
+  "prerelease": false,
   "page": "https://github.com/aks796/xenosphere/releases/tag/1.9.3",
   "builds": [
    {
@@ -462,7 +478,7 @@ const RELEASES = [
   "tag": "1.9.2",
   "atmosphere": "1.9.2",
   "firmware": "20.2.0",
-  "prerelease": true,
+  "prerelease": false,
   "page": "https://github.com/aks796/xenosphere/releases/tag/1.9.2",
   "builds": [
    {
@@ -479,7 +495,7 @@ const RELEASES = [
   "tag": "1.9.1",
   "atmosphere": "1.9.1",
   "firmware": "20.1.0",
-  "prerelease": true,
+  "prerelease": false,
   "page": "https://github.com/aks796/xenosphere/releases/tag/1.9.1",
   "builds": [
    {
@@ -517,7 +533,7 @@ function parse(text) {
 function what(b) {
   const tinfoil = "Only if you use Tinfoil: the one kernel change Tinfoil's patched Atmosphère builds make.";
   if (b.hoc && b.tinfoil) return ["With the Tinfoil change (and Horizon-OC " + b.hoc + "'s loader)", tinfoil];
-  if (b.hoc) return ["With Horizon-OC " + b.hoc + "'s loader", "For everyone: it starts with Horizon-OC's default settings, which hoc-clk changes."];
+  if (b.hoc) return ["With Horizon-OC " + b.hoc + "'s loader", "Only if you overclock with Horizon-OC: Vista doesn't need it. It starts with Horizon-OC's default settings, which hoc-clk changes."];
   if (b.tinfoil) return ["With the Tinfoil change", tinfoil];
   return ["", "The standard build."];
 }

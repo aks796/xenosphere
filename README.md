@@ -41,7 +41,7 @@ firmware up to the one in the table):
 <!-- releases: tools/make_site.py -->
 | Atmosphère | Firmware | Zips |
 | --- | --- | --- |
-| [1.12.2](https://github.com/aks796/xenosphere/releases/tag/1.12.2) | up to 23.5.0 | Horizon-OC 2.6.1, Horizon-OC 2.6.1 + Tinfoil |
+| [1.12.2](https://github.com/aks796/xenosphere/releases/tag/1.12.2) | up to 23.5.0 | standard, Horizon-OC 2.6.1, standard + Tinfoil, Horizon-OC 2.6.1 + Tinfoil |
 | [1.12.1](https://github.com/aks796/xenosphere/releases/tag/1.12.1) | up to 23.0.0 | Horizon-OC 2.6.0-rel, Horizon-OC 2.6.0-rel + Tinfoil |
 | [1.12.0](https://github.com/aks796/xenosphere/releases/tag/1.12.0) | up to 23.0.0 | standard, standard + Tinfoil |
 | [1.11.2](https://github.com/aks796/xenosphere/releases/tag/1.11.2) | up to 22.5.0 | Horizon-OC 2.5.1, Horizon-OC 2.5.1 + Tinfoil |
