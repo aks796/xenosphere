@@ -244,7 +244,7 @@ function parse(text) {
 function what(b) {
   const tinfoil = "Only if you use Tinfoil: the one kernel change Tinfoil's patched Atmosphère builds make.";
   if (b.hoc && b.tinfoil) return ["With the Tinfoil change (and Horizon-OC " + b.hoc + "'s loader)", tinfoil];
-  if (b.hoc) return ["With Horizon-OC " + b.hoc + "'s loader", "For everyone: it starts with Horizon-OC's default settings, which hoc-clk changes."];
+  if (b.hoc) return ["With Horizon-OC " + b.hoc + "'s loader", "Only if you overclock with Horizon-OC: Vista doesn't need it. It starts with Horizon-OC's default settings, which hoc-clk changes."];
   if (b.tinfoil) return ["With the Tinfoil change", tinfoil];
   return ["", "The standard build."];
 }

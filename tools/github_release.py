@@ -15,6 +15,12 @@ FW = {'1.9.1': '20.1.0', '1.9.2': '20.2.0', '1.9.3': '20.3.0', '1.9.4': '20.4.0'
       '1.12.0': '23.0.0', '1.12.1': '23.0.0', '1.12.2': '23.5.0'}
 # Used on hardware so far (the notes say so; the rest say they are not tested yet).
 HW_USED = {'1.12.2': 'Used on hardware with Vista.'}
+# What changed in a rebuild (shown first in the notes).
+CHANGES = {'1.12.2': ('**Fixed (December 1, 2026):** Autorun\'s patch no longer raises the kernel\'s thread limit for the whole console. '
+                      'That took memory the system needs, and on some setups (firmware 22.x with several sysmodules) Atmosphère stopped at boot '
+                      'with error 2001-0132 in `am`. If you installed 1.12.2 before, install it again.\n\n'
+                      '**Known issue:** the Horizon-OC zip doesn\'t boot on at least one Erista (V1) Switch on firmware 23.5.0 (it stays on a green screen). '
+                      'Take `xenosphere-1.12.2.zip` there; Vista doesn\'t need Horizon-OC.\n\n')}
 NO_HOC = {'1.12.0': 'Horizon-OC skipped Atmosphère 1.12.0 (it went from 2.5.1, for 1.11.2, to 2.6.0-rel, for 1.12.1).'}
 def zips_for(v):
     return sorted(z for z in glob.glob('xenosphere-*.zip')
@@ -24,6 +30,8 @@ def sha(p):
 def notes(v, zips):
     fw = FW[v]
     rows = []
+    # The standard zip first (the one most people want), then Tinfoil, then Horizon-OC.
+    zips = sorted(zips, key=lambda z: ('-hoc-' in z, 'tinfoil' in z))
     for z in zips:
         hoc = z.split('-hoc-')[1].removesuffix('.zip').removesuffix('-tinfoil') if '-hoc-' in z else 'none'
         rows.append(f'| `{z}` | {hoc} | {"yes" if "tinfoil" in z else "no"} |')
@@ -33,7 +41,7 @@ def notes(v, zips):
         hoc_line = f'There is no Horizon-OC for this version: {why}'
     else:
         plain = [z for z in zips if '-hoc-' not in z and 'tinfoil' not in z]
-        hoc_line = (f'Not using Horizon-OC? Take `{plain[0]}`.' if plain else
+        hoc_line = (f'Vista doesn\'t need Horizon-OC: take `{plain[0]}` unless you overclock with Horizon-OC.' if plain else
                     'Not using Horizon-OC? Leave out `atmosphere/kips/hoc.kip`: `package3` carries the changed stock Loader too.')
     tinfoil_line = ('\n\nThe Tinfoil zip is the same build except that the kernel no longer writes each thread\'s CPU time into its TLS, '
                     'as in Atmosphere-Tinfoil-Patched.') if any('tinfoil' in z for z in zips) else ''
@@ -42,7 +50,9 @@ def notes(v, zips):
     libnx = '\nlibnx of the day with libnx\'s change for devkitA64 r29.1\'s newlib lock (a70e0f01, 7644c9b2).' if v.startswith(('1.9.', '1.10.')) else ''
     sums = '\n'.join(f'{sha(z)}  {z}' for z in zips)
     tested = HW_USED.get(v, 'Not tested on hardware yet.')
-    return f'''Xenosphere for **Atmosphère {v}**, firmware up to **{fw}**: Atmosphère, extended, for [Vista](https://github.com/aks796/Vista) (PS Vita), a 3DS port in progress, [Autorun](https://github.com/autorunhq/autorun) (Windows) and [android32](https://github.com/aks796/android32) ports.
+    news = CHANGES.get(v, '')
+    autorun_note = (', except that Autorun\'s patch also raises the kernel\'s thread limit for the whole console' if v in ('1.12.0', '1.12.1') else '')
+    return f'''{news}Xenosphere for **Atmosphère {v}**, firmware up to **{fw}**: Atmosphère, extended, for [Vista](https://github.com/aks796/Vista) (PS Vita), a 3DS port in progress, [Autorun](https://github.com/autorunhq/autorun) (Windows) and [android32](https://github.com/aks796/android32) ports.
 
 **Not sure this is the one?** [aks796.github.io/xenosphere](https://aks796.github.io/xenosphere/) finds it from the version line in System Settings › System (the number after `AMS`).
 
@@ -56,7 +66,7 @@ def notes(v, zips):
 
 **Installing:** extract the zip to the root of the SD card, merging the `atmosphere` folder, and restart. On a pack such as HATS, install it over the pack (again after each pack update), and take a zip without `-tinfoil` unless you used a Tinfoil-patched Atmosphère. Hekate: keep `fss0=atmosphere/package3` (or `pkg3=`), no `kernel=` line, and `kip1=atmosphere/kips/hoc.kip` for Horizon-OC. Fusee: nothing to change. If Autorun's Quick setup runs again, copy `atmosphere/mesosphere.bin` back.
 
-Built from the official [Atmosphère {v}](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/{v}) with {n} patches: {layouts}; each applies only to programs with those names. Everything else in `package3` is the official release's.{libnx} The README says what each change does; `atmosphere/xenosphere.txt` in the zip lists what went into the build.
+Built from the official [Atmosphère {v}](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/{v}) with {n} patches: {layouts}; each applies only to programs with those names{autorun_note}. Everything else in `package3` is the official release's.{libnx} The README says what each change does; `atmosphere/xenosphere.txt` in the zip lists what went into the build.
 
 ```
 {sums}

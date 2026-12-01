@@ -61,8 +61,8 @@ Each release has up to three zips (not every release has all three):
 
 | Zip | For |
 | --- | --- |
-| `xenosphere-<version>.zip` | Everyone. |
-| `xenosphere-<version>-hoc-<tag>.zip` | Also everyone; adds Horizon-OC's loader (`atmosphere/kips/hoc.kip`), which starts with Horizon-OC's default settings. |
+| `xenosphere-<version>.zip` | Everyone. Vista needs only this one. |
+| `xenosphere-<version>-hoc-<tag>.zip` | Only if you overclock with Horizon-OC: adds its loader (`atmosphere/kips/hoc.kip`), which starts with Horizon-OC's default settings. Known issue: 1.12.2's doesn't boot on at least one Erista (V1) Switch on firmware 23.5.0; take the standard zip there. |
 | `…-tinfoil.zip` | Only if you use Tinfoil (see [Tinfoil](#tinfoil)). |
 
 ## Installing
@@ -94,10 +94,13 @@ Each release has up to three zips (not every release has all three):
 | Vita layout: the guest window 0x80000000-0xBFFFFFFF free, a 1664 MiB heap, physical memory in the alias region, code not slid | 32-bit programs whose NPDM name starts with `vita32` (Vista) | all |
 | 3DS layout: code at 0x40000000, 0x00100000-0x3FFFFFFF free for 3DS memory | 32-bit programs named `ctr32*` (the 3DS port) | all |
 | Big 32-bit heap: Vista's layout without a guest window, so the heap runs 0x18000000-0xC0000000 (2688 MiB) | 32-bit programs named `big32*` (android32 ports built with `PORT_BIG_HEAP=1`) | all |
-| Autorun's low window (its `low-window.patch`, unchanged) | Autorun's 39-bit program 0548EABB35576000 | 1.12.x |
+| Autorun's low window (its `low-window.patch`, without its higher thread limit from 1.12.2 on, see below) | Autorun's 39-bit program 0548EABB35576000 | 1.12.x |
 
 Autorun's patch is written for 1.12.1 and Autorun supports only 1.12.x, so the
-older releases leave it out.
+older releases leave it out. It also raises the kernel's thread limit for the
+whole console, which takes memory the system needs: on firmware 21.x-22.x, with
+several sysmodules, Atmosphère then stops at boot (error 2001-0132 in `am`).
+1.12.2 leaves that part out; 1.12.0 and 1.12.1 still have it.
 
 Memory for custom sysmodules is as on the official release: 40 MB on firmware
 23.0.0 and newer (Atmosphère 1.12.1's browser changes), 7 MB on 21.x-22.x.
