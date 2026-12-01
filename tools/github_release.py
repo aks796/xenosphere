@@ -64,7 +64,7 @@ def notes(v, zips):
 
 {hoc_line}{tinfoil_line}
 
-**Installing:** extract the zip to the root of the SD card, merging the `atmosphere` folder, and restart. On a pack such as HATS, install it over the pack (again after each pack update), and take a zip without `-tinfoil` unless you used a Tinfoil-patched Atmosphère. Hekate: keep `fss0=atmosphere/package3` (or `pkg3=`), no `kernel=` line, and `kip1=atmosphere/kips/hoc.kip` for Horizon-OC. Fusee: nothing to change. If Autorun's Quick setup runs again, copy `atmosphere/mesosphere.bin` back.
+**Installing:** extract the zip to the root of the SD card, merging the `atmosphere` folder, and restart. Copy with a card reader or Hekate's USB mode (Tools › USB Tools › SD Card), not DBI or another MTP app: an MTP copy can leave the old `package3` in place without an error. On a pack such as HATS, install it over the pack (again after each pack update), and take a zip without `-tinfoil` unless you used a Tinfoil-patched Atmosphère. Hekate: keep `fss0=atmosphere/package3` (or `pkg3=`), no `kernel=` line, and `kip1=atmosphere/kips/hoc.kip` for Horizon-OC. Fusee: nothing to change. If Autorun's Quick setup runs again, copy `atmosphere/mesosphere.bin` back.
 
 Built from the official [Atmosphère {v}](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/{v}) with {n} patches: {layouts}; each applies only to programs with those names{autorun_note}. Everything else in `package3` is the official release's.{libnx} The README says what each change does; `atmosphere/xenosphere.txt` in the zip lists what went into the build.
 

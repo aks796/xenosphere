@@ -24,7 +24,8 @@ or without Horizon-OC's overclocking loader.
    [web page](https://aks796.github.io/xenosphere/) picks it, or see the table
    below.
 3. Copy the zip's `atmosphere` folder onto the SD card, merging it with the one
-   there, and restart the Switch.
+   there, and restart the Switch. Copy with a card reader or Hekate's USB mode,
+   not DBI (see [Installing](#installing)).
 
 ## Which one do I need?
 
@@ -67,9 +68,14 @@ Each release has up to three zips (not every release has all three):
 
 ## Installing
 
-1. Copy the zip's `atmosphere` folder onto the SD card, merging it with the one
+1. Open the SD card on a PC: with a card reader, or with Hekate's USB mode
+   (Hekate › Tools › USB Tools › SD Card, then plug the Switch into the PC).
+   Don't use DBI or another MTP app for this: an MTP copy can leave the old
+   file in place without an error, and then the official `package3` is still
+   the one that boots.
+2. Copy the zip's `atmosphere` folder onto the SD card, merging it with the one
    there. Keep a copy of your old `package3`, `mesosphere.bin` and `kips`.
-2. Restart the Switch.
+3. Eject the card on the PC, then restart the Switch.
 
 - **Hekate:** the boot entry keeps `fss0=atmosphere/package3` (or `pkg3=`), has
   no `kernel=` line (it would replace this kernel), and keeps

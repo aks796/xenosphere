@@ -148,8 +148,9 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: cente
     <h2>Step 3</h2>
     <h3>Put it on the SD card</h3>
     <ol>
+      <li>Open the SD card on a PC: with a card reader, or with Hekate's USB mode (<em>Tools › USB Tools › SD Card</em>, then plug the Switch into the PC). <strong>Not DBI</strong> or another MTP app: an MTP copy can leave the old file in place without an error, and the official <code>package3</code> keeps booting.</li>
       <li>Open the zip. Copy its <code>atmosphere</code> folder onto the root of the SD card, <strong>merging</strong> it with the one there and replacing files when asked.</li>
-      <li>Restart the Switch.</li>
+      <li>Eject the card on the PC, then restart the Switch.</li>
       <li>Hekate: the boot entry keeps <code>fss0=atmosphere/package3</code> (or <code>pkg3=</code>), has no <code>kernel=</code> line, and keeps <code>kip1=atmosphere/kips/hoc.kip</code> if you use Horizon-OC. Fusée: nothing to change.</li>
     </ol>
     <p class="notice">Updating Atmosphère later, or a pack such as HATS? It puts the official <code>package3</code> back, so get the Xenosphere for the new version again. Vista says so when it is missing.</p>
