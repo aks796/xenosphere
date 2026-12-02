@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
 <title>Xenosphere</title>
 <meta name="description" content="Which Xenosphere to install for the Atmosphère your Switch runs, and how.">
 <meta property="og:title" content="Xenosphere">
@@ -14,6 +16,8 @@
   --bg: #0b0c0e; --panel: #131417; --panel2: #181a1e; --line: #24262b; --line2: #30333a;
   --text: #e9ebef; --soft: #a4a8b1; --dim: #6c707a; --accent: #d8dbe1; --ok: #9fd8b4; --warn: #f0c27b;
   --radius: 18px;
+  /* Already dark: dark-mode extensions (Noir, Dark Reader) leave the page as it is. */
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { background: var(--bg); }
@@ -295,7 +299,7 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: cente
     <p data-t="whatText">Xenosphere is Atmosphère's own release with its kernel and Loader rebuilt for <a href="https://github.com/aks796/Vista">Vista</a> (PS Vita), a 3DS port in progress, <a href="https://github.com/autorunhq/autorun">Autorun</a> (Windows) and the <a href="https://github.com/aks796/android32">android32</a> ports. Each change applies only to the programs it names: the system and every other program run exactly as on the official release. Its source and build scripts are on <a href="https://github.com/aks796/xenosphere">GitHub</a>.</p>
   </section>
 
-  <footer data-t="footer">Made by <a href="https://github.com/aks796">aks796</a>, who brought native 32-bit software to the Switch. Free, and supported on <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>Xenosphere is made from <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) and is not an Atmosphère release. Built 2026-12-01.</footer>
+  <footer data-t="footer">Made by <a href="https://github.com/aks796">aks796</a>, who brought native 32-bit software to the Switch. Free, and supported on <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>Xenosphere is made from <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) and is not an Atmosphère release. Built 2026-12-02.</footer>
 </main>
 
 <script>
@@ -870,7 +874,7 @@ const TEXT = {
     reviewText: "Comprueba que coinciden con tu Switch y luego descarga tu archivo.", getFile: "Obtener mi Xenosphere", startOver: "Empezar de nuevo",
     installTitle: "Instálalo",
     whatText: 'Xenosphere es la versión oficial de Atmosphère con su kernel y su Loader recompilados para <a href="https://github.com/aks796/Vista">Vista</a> (PS Vita), un port de 3DS en desarrollo, <a href="https://github.com/autorunhq/autorun">Autorun</a> (Windows) y los ports de <a href="https://github.com/aks796/android32">android32</a>. Cada cambio afecta solo a los programas que nombra: el sistema y todos los demás programas funcionan exactamente igual que con la versión oficial. El código fuente y los scripts para compilarlo están en <a href="https://github.com/aks796/xenosphere">GitHub</a>.',
-    footer: 'Hecho por <a href="https://github.com/aks796">aks796</a>, que trajo el software nativo de 32 bits a la Switch. Gratis, con apoyo en <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>Xenosphere está hecho a partir de <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) y no es una versión de Atmosphère. Compilado el 2026-12-01.',
+    footer: 'Hecho por <a href="https://github.com/aks796">aks796</a>, que trajo el software nativo de 32 bits a la Switch. Gratis, con apoyo en <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>Xenosphere está hecho a partir de <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) y no es una versión de Atmosphère. Compilado el 2026-12-02.',
   },
   pt: {
     tagline: "Atmosphère ampliado: para software de PS Vita, 3DS, Windows e Android no Switch.",
@@ -914,7 +918,7 @@ const TEXT = {
     reviewText: "Confira se batem com o seu Switch e depois baixe o seu arquivo.", getFile: "Obter meu Xenosphere", startOver: "Começar de novo",
     installTitle: "Instale",
     whatText: 'O Xenosphere é a versão oficial do Atmosphère com o kernel e o Loader recompilados para o <a href="https://github.com/aks796/Vista">Vista</a> (PS Vita), um port de 3DS em andamento, o <a href="https://github.com/autorunhq/autorun">Autorun</a> (Windows) e os ports do <a href="https://github.com/aks796/android32">android32</a>. Cada mudança vale só para os programas que ela cita: o sistema e todos os outros programas rodam exatamente como na versão oficial. O código-fonte e os scripts de build estão no <a href="https://github.com/aks796/xenosphere">GitHub</a>.',
-    footer: 'Feito por <a href="https://github.com/aks796">aks796</a>, que trouxe software nativo de 32 bits para o Switch. Gratuito, com apoio pelo <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>O Xenosphere é feito a partir do <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) e não é uma versão do Atmosphère. Compilado em 2026-12-01.',
+    footer: 'Feito por <a href="https://github.com/aks796">aks796</a>, que trouxe software nativo de 32 bits para o Switch. Gratuito, com apoio pelo <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>O Xenosphere é feito a partir do <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) e não é uma versão do Atmosphère. Compilado em 2026-12-02.',
   },
 };
 const MSG = {

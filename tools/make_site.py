@@ -86,6 +86,8 @@ PAGE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
 <title>Xenosphere</title>
 <meta name="description" content="Which Xenosphere to install for the Atmosphère your Switch runs, and how.">
 <meta property="og:title" content="Xenosphere">
@@ -97,6 +99,8 @@ PAGE = r"""<!doctype html>
   --bg: #0b0c0e; --panel: #131417; --panel2: #181a1e; --line: #24262b; --line2: #30333a;
   --text: #e9ebef; --soft: #a4a8b1; --dim: #6c707a; --accent: #d8dbe1; --ok: #9fd8b4; --warn: #f0c27b;
   --radius: 18px;
+  /* Already dark: dark-mode extensions (Noir, Dark Reader) leave the page as it is. */
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { background: var(--bg); }
