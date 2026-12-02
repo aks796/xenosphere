@@ -20,6 +20,7 @@ Needs git, Docker (a devkitA64 image; DEVKITA64_IMAGE picks one) and Python 3.
 The patch series for a release is made once with port.py.
 """
 import argparse
+import re
 import hashlib
 import io
 import json
@@ -39,6 +40,17 @@ LIBNX_URL = 'https://github.com/switchbrew/libnx.git'
 # libnx's change for devkitA64 r29.1's newlib lock (see libnx_sdk), in order.
 LIBNX_LOCK_FIX = ('a70e0f0111863231f1e56342623190e31405c1ff', '7644c9b26099aa2d2145bc72a21ee24190e92085')
 HOC_URL = 'https://github.com/Horizon-OC/Horizon-OC.git'
+# Horizon-OC builds its releases from its 2.6.0 branch, but its 2.5.1 and 2.6.1
+# tags were put on main (3.0.0 development: kip version 300, which those
+# releases' hoc-clk calls outdated, so it writes no settings to the kip and the
+# console keeps Horizon-OC's defaults). The loader those releases were built
+# from is used for them instead: 2.6.1's "bump version" (kip 261), and for 2.5.1
+# the last loader commit before its release, "fix missing {" (kip 251; its own
+# "bump versions" commit does not compile).
+HOC_RELEASE_COMMITS = {
+    '2.5.1': 'd92aaff7c139e01af935093decefff9a8d6c4b25',
+    '2.6.1': 'd6463d0986dcf80c96b8a8fe4042f56071e63bc9',
+}
 RELEASE = 'nintendo_nx_arm64_armv8a/release'
 # Parallel compiles in Docker: each takes ~350 MB, and on a Mac with little free
 # disk, macOS swap (which takes disk space) grows with them.
@@ -91,14 +103,42 @@ def series(version):
     return [os.path.join(folder, f) for f in sorted(os.listdir(folder)) if f.endswith('.patch')]
 
 
-def patched_tree(repo, version, base, patches, tinfoil=False):
-    """work/ams-VERSION[-tinfoil]: the release with the series applied (made once)."""
-    tree = os.path.join(WORK, f'ams-{version}' + ('-tinfoil' if tinfoil else ''))
+def patch_ids(patches, cwd):
+    """git's stable patch id of each patch file: the change itself, whatever its
+    commit message, line numbers or whitespace."""
+    ids = []
+    for patch in patches:
+        with open(patch, 'rb') as f:
+            out = subprocess.run(['git', 'patch-id', '--stable'], stdin=f, cwd=cwd, capture_output=True).stdout.split()
+        ids.append(out[0].decode() if out else '')
+    return ids
+
+
+def tree_patch_ids(tree, base, count):
+    """The patch ids of the first COUNT commits on top of BASE in TREE."""
+    ids = []
+    for commit in git('rev-list', '--reverse', f'{base}..HEAD', cwd=tree).split()[:count]:
+        shown = subprocess.run(['git', 'show', commit], cwd=tree, capture_output=True).stdout
+        out = subprocess.run(['git', 'patch-id', '--stable'], input=shown, cwd=tree, capture_output=True).stdout.split()
+        ids.append(out[0].decode() if out else '')
+    return ids
+
+
+def patched_tree(repo, version, base, patches, tinfoil=False, emummc40=False):
+    """work/ams-VERSION[-tinfoil]: the release with the series applied (made once).
+    A tree left from an earlier run is used only if its commits are this series'
+    patches as they are now (patch ids), not merely as many of them: a patch edited
+    since would otherwise be built from its old version."""
+    tree = os.path.join(WORK, f'ams-{version}' + ('-40mb' if emummc40 else '') + ('-tinfoil' if tinfoil else ''))
     if os.path.isdir(tree):
-        applied = git('rev-list', '--count', f'{base}..HEAD', cwd=tree)
-        if git('merge-base', base, 'HEAD', cwd=tree) == base and int(applied) in (len(patches), len(patches) + 1):
+        applied = int(git('rev-list', '--count', f'{base}..HEAD', cwd=tree))
+        kernel_control = os.path.join(tree, 'libraries/libmesosphere/source/board/nintendo/nx/kern_k_system_control.cpp')
+        if (git('merge-base', base, 'HEAD', cwd=tree) == base and len(patches) <= applied <= len(patches) + 2
+                and tree_patch_ids(tree, base, len(patches)) == patch_ids(patches, tree)
+                and ('Xenosphere -40mb' in open(kernel_control, encoding='utf-8').read()) == emummc40):
             return tree
-        raise SystemExit(f'{tree} is not {version} with its {len(patches)} patches; move it away and run again')
+        raise SystemExit(f'{tree} is not {version} with its {len(patches)} patches as they are now; '
+                         f'remove it (git worktree remove --force {tree}) and run again')
     log(f'applying {len(patches)} patches to {version}')
     run(['git', 'worktree', 'add', '-q', '--detach', tree, base], cwd=repo)
     run(['git', *identity(), 'am', '-q', '--3way', *patches], cwd=tree)
@@ -108,6 +148,11 @@ def patched_tree(repo, version, base, patches, tinfoil=False):
         if git('status', '--porcelain', cwd=tree):
             run(['git', *identity(), 'commit', '-q', '-a', '-m',
                  'kern: no thread CPU time in TLS (Tinfoil compatibility, as jecoteco/Atmosphere-Tinfoil-Patched)'], cwd=tree)
+    if emummc40:
+        # 40 MB for the system on emuMMC (tools/emummc40.py), as one more commit.
+        run([sys.executable, os.path.join(TOOLS, 'emummc40.py'), tree])
+        run(['git', *identity(), 'commit', '-q', '-a', '-m',
+             'kern: on emuMMC, 40 MB of extra system memory on every firmware (as UltraNX and Memory Kit)'], cwd=tree)
     return tree
 
 
@@ -218,16 +263,31 @@ def hoc_loader(tree, version, hoc_tag, patches, sdk, base):
         run(['git', 'fetch', '-q', 'origin', 'tag', hoc_tag, '--no-tags'], cwd=hoc)
     hoc_tree = os.path.join(WORK, f'ams-{version}-hoc-{hoc_tag}')
     ready = os.path.join(hoc_tree, '.hoc-loader-ready')
+    # What the tree was made from: HOC's loader source and the series' patches as they are now.
+    made_from = '\n'.join([HOC_RELEASE_COMMITS.get(hoc_tag, hoc_tag), base] + patch_ids(patches, tree)) + '\n'
     if os.path.isdir(hoc_tree) and not os.path.isfile(ready):
         raise SystemExit(f'{hoc_tree} was left half made: remove it (git worktree remove --force) and run again')
+    if os.path.isfile(ready) and open(ready).read() != made_from:
+        raise SystemExit(f'{hoc_tree} was made from another Horizon-OC source or another version of the patches: '
+                         'remove it (git worktree remove --force) and run again')
     if not os.path.isdir(hoc_tree):
         log(f'Horizon-OC {hoc_tag} loader on Atmosphère {version}')
         run(['git', 'worktree', 'add', '-q', '--detach', hoc_tree, 'HEAD'], cwd=tree)
         # HOC's loader source replaces the release's; then the series' loader changes go on it.
         loader = os.path.join(hoc_tree, 'stratosphere', 'loader')
-        archive = subprocess.run(['git', 'archive', hoc_tag, 'Source/Atmosphere/stratosphere/loader'], cwd=hoc, capture_output=True)
+        source = HOC_RELEASE_COMMITS.get(hoc_tag, hoc_tag)
+        archive = subprocess.run(['git', 'archive', source, 'Source/Atmosphere/stratosphere/loader'], cwd=hoc, capture_output=True)
         if archive.returncode != 0:
-            raise SystemExit(f'Horizon-OC {hoc_tag} has no Source/Atmosphere/stratosphere/loader')
+            raise SystemExit(f'Horizon-OC {hoc_tag} ({source}) has no Source/Atmosphere/stratosphere/loader')
+        # The kip's version is what hoc-clk checks: a 2.6.x release's is 26x.
+        custom = subprocess.run(['git', 'show', f'{source}:Source/Atmosphere/stratosphere/loader/source/oc/customize.hpp'], cwd=hoc,
+                                capture_output=True, text=True).stdout
+        kip_version = re.search(r'#define\s+KIP_VERSION\s+(\d+)', custom)
+        release = re.match(r'(\d+)\.(\d+)', hoc_tag)
+        if kip_version and release and not kip_version.group(1).startswith(release.group(1) + release.group(2)):
+            raise SystemExit(f'Horizon-OC {hoc_tag} ({source}) has kip version {kip_version.group(1)}, not a {hoc_tag} one: '
+                             'its hoc-clk would not write settings to it (see HOC_RELEASE_COMMITS)')
+        log(f'Horizon-OC {hoc_tag}: loader from {source[:8]}, kip version {kip_version.group(1) if kip_version else "?"}')
         # Undo the series' loader changes, put HOC's files in, and apply the changes to them.
         run(['git', 'checkout', '-q', base, '--', 'stratosphere/loader'], cwd=hoc_tree)  # the release's own loader
         with io.BytesIO(archive.stdout) as buf:
@@ -247,7 +307,8 @@ def hoc_loader(tree, version, hoc_tag, patches, sdk, base):
                                      capture_output=True, text=True).stdout.strip()
             if touched:
                 run(['git', 'apply', '-3', '--include=stratosphere/loader/*', patch], cwd=hoc_tree)
-        open(ready, 'w').close()
+        with open(ready, 'w') as f:
+            f.write(made_from)
     docker(f"""export LIBNX='{IN_LIBNX}'
 make -s -C '{IN_HOC}/stratosphere/loader' -j{JOBS} ATMOSPHERE_LIBRARIES_DIR='{IN_AMS}/libraries' 2>&1 | grep -E ' error|built' || true
 test -f '{IN_HOC}/stratosphere/loader/out/{RELEASE}/loader.kip'""", mounts=[ams_repo()],
@@ -267,13 +328,15 @@ def main():
     parser.add_argument('--out', help='output folder (default out/AMS[-hoc-TAG])')
     parser.add_argument('--tinfoil', action='store_true',
                         help="Tinfoil compatibility: no thread CPU time in TLS (jecoteco's Atmosphere-Tinfoil-Patched)")
+    parser.add_argument('--emummc40', action='store_true',
+                        help='on emuMMC, 40 MB of extra system memory on every firmware, as UltraNX\'s and Memory Kit\'s kernels (zips named -40mb)')
     parser.add_argument('--keep', action='store_true', help='keep the built trees in work/ (about 2 GB each)')
     args = parser.parse_args()
 
     repo = ams_repo()
     base = fetch_tag(repo, args.ams)
     patches = series(args.ams)
-    tree = patched_tree(repo, args.ams, base, patches, args.tinfoil)
+    tree = patched_tree(repo, args.ams, base, patches, args.tinfoil, args.emummc40)
     base_date = git('log', '-1', '--format=%cI', base, cwd=repo)
     sdk, libnx_sha = libnx_sdk(base_date)
 
@@ -287,7 +350,7 @@ test -f '{IN_AMS}/stratosphere/loader/out/{RELEASE}/loader.kip'""", mounts=[repo
     kernel = os.path.join(tree, 'mesosphere', 'out', RELEASE, 'mesosphere.bin')
     loader = os.path.join(tree, 'stratosphere', 'loader', 'out', RELEASE, 'loader.kip')
 
-    name = args.ams + (f'-hoc-{args.hoc}' if args.hoc else '') + ('-tinfoil' if args.tinfoil else '')
+    name = args.ams + (f'-hoc-{args.hoc}' if args.hoc else '') + ('-40mb' if args.emummc40 else '') + ('-tinfoil' if args.tinfoil else '')
     out = os.path.abspath(args.out or os.path.join(ROOT, 'out', name))
     sd = os.path.join(out, 'SD_CARD', 'atmosphere')
     os.makedirs(os.path.join(sd, 'kips'), exist_ok=True)
@@ -315,7 +378,10 @@ test -f '{IN_AMS}/stratosphere/loader/out/{RELEASE}/loader.kip'""", mounts=[repo
         f.write(f'Atmosphère {args.ams} ({base[:9]}) + {len(patches)} patches, from {zip_name}\n')
         f.write(f'libnx {libnx_sha}, image {image()}\n')
         if args.hoc:
-            f.write(f'Horizon-OC {args.hoc} loader\n')
+            commit = HOC_RELEASE_COMMITS.get(args.hoc)
+            f.write(f'Horizon-OC {args.hoc} loader' + (f' (from {commit[:8]}, the commit its release was built from)' if commit else '') + '\n')
+        if args.emummc40:
+            f.write('40 MB of extra system memory on emuMMC on every firmware (as UltraNX and Memory Kit; no web browser on emuMMC)\n')
         if args.tinfoil:
             f.write('Tinfoil compatibility (no thread CPU time in TLS)\n')
         for patch in patches:
