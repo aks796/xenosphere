@@ -47,7 +47,8 @@ def site_data(raw):
         builds = []
         for a in r.get("assets", []):
             name = a["name"]
-            m2 = re.fullmatch(r"xenosphere-" + re.escape(tag) + r"(?:-hoc-([\w.\-]+?))?(-tinfoil)?\.zip", name)
+            # xenosphere-TAG[-nexus-NX][-hoc-HOC][-40mb][-tinfoil].zip
+            m2 = re.fullmatch(r"xenosphere-" + re.escape(tag) + r"(?:-nexus-(nx\d+))?(?:-hoc-([\w.\-]+?))?(-40mb)?(-tinfoil)?\.zip", name)
             if not m2:
                 continue
             builds.append({
@@ -55,10 +56,12 @@ def site_data(raw):
                 "url": a["browser_download_url"],
                 "size": a.get("size", 0),
                 "sha256": (a.get("digest") or "").removeprefix("sha256:"),
-                "hoc": m2.group(1) or "",
-                "tinfoil": bool(m2.group(2)),
+                "nexus": (m2.group(1) or "").upper(),
+                "hoc": m2.group(2) or "",
+                "emummc40": bool(m2.group(3)),
+                "tinfoil": bool(m2.group(4)),
             })
-        builds.sort(key=lambda b: (b["tinfoil"], b["hoc"] != ""))
+        builds.sort(key=lambda b: (b["nexus"], b["tinfoil"], b["emummc40"], b["hoc"] != ""))
         out.append({
             "tag": tag,
             "atmosphere": tag.removesuffix("-prerelease"),
@@ -121,11 +124,11 @@ p { margin: 10px 0; color: var(--soft); }
 .parts div { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 14px; color: var(--soft); }
 .parts strong { display: block; color: var(--text); font-weight: 600; font-size: 15px; }
 label { display: block; color: var(--soft); font-size: 14px; margin-bottom: 8px; }
-input {
+input[type=text] {
   width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line2); background: #0e0f12; color: var(--text);
   font: 500 18px/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace; outline: none;
 }
-input:focus { border-color: #5d626d; box-shadow: 0 0 0 3px rgba(216,219,225,.08); }
+input[type=text]:focus { border-color: #5d626d; box-shadow: 0 0 0 3px rgba(216,219,225,.08); }
 .versions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .versions button {
   border: 1px solid var(--line2); background: var(--panel2); color: var(--soft); border-radius: 10px; padding: 7px 12px;
@@ -164,6 +167,63 @@ code { font: 500 14px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color
 }
 .langs button:hover { color: var(--text); border-color: #4a4e57; }
 .langs button[aria-pressed="true"] { color: var(--text); background: var(--panel2); border-color: #4a4e57; }
+.wizard { min-height: 420px; }
+.wiz-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
+.back { border: 0; background: none; color: var(--soft); font-family: inherit; font-size: 15px; padding: 4px 0; cursor: pointer; }
+.back:hover { color: var(--text); }
+.back[hidden] { display: inline-block; visibility: hidden; }
+.step-label { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-left: auto; }
+.bar { height: 4px; border-radius: 2px; background: var(--line); margin: 12px 0 26px; overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width .3s ease; }
+.screen { display: none; }
+.screen.active { display: block; animation: screen-in .28s ease; }
+@keyframes screen-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .screen.active { animation: none; } .bar span { transition: none; } }
+.screen > h3 { font-size: 24px; margin-bottom: 18px; }
+.screen.q .choices { grid-template-columns: 1fr; }
+.screen.q .choices button { padding: 16px 18px; font-size: 16px; }
+.primary {
+  display: block; width: 100%; margin: 18px 0 0; padding: 14px 18px; border: 0; border-radius: 12px; cursor: pointer;
+  background: linear-gradient(180deg, #e9ebef, #c4c7cd); color: #0b0c0e; font-family: inherit; font-size: 16px; font-weight: 600;
+}
+.primary:disabled { opacity: .35; cursor: default; }
+.linkish { border: 0; background: none; color: var(--accent); font-family: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 0; }
+.review { margin: 18px 0 0; }
+.review div { display: grid; grid-template-columns: minmax(120px, 34%) 1fr; gap: 6px 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.review div:last-child { border-bottom: 1px solid var(--line); }
+.review dt { color: var(--dim); font-size: 14px; }
+.review dd { margin: 0; display: flex; justify-content: space-between; gap: 12px; color: var(--text); }
+.install { margin-top: 30px; }
+.lines { display: block; margin: 6px 0; }
+.lines code { display: block; width: fit-content; margin: 2px 0; }
+#startOver { margin-top: 18px; }
+@media (max-width: 640px) { .review div { grid-template-columns: 1fr; } }
+.sub { font-size: 14px; color: var(--soft); margin: 14px 0 0; }
+label.field { margin-top: 18px; }
+#found { margin-top: 16px; }
+#found .card { margin-top: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { border: 1px solid var(--line2); background: var(--panel2); border-radius: 999px; padding: 5px 12px; font-size: 14px; color: var(--text); }
+.q { margin-top: 22px; }
+.q h4 { margin: 0 0 10px; font-size: 16px; font-weight: 500; color: var(--text); }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.choices button {
+  text-align: left; border: 1px solid var(--line2); background: var(--panel2); color: var(--text); border-radius: 12px;
+  padding: 12px 14px; font-family: inherit; font-size: 15px; cursor: pointer;
+}
+.choices button strong { display: block; font-weight: 600; }
+.choices button small { display: block; margin-top: 3px; font-size: 13px; color: var(--dim); }
+.choices button:hover { border-color: #4a4e57; }
+.choices button[aria-pressed="true"] { border-color: var(--accent); background: #24272d; box-shadow: inset 0 0 0 1px var(--accent); }
+.why { margin: 14px 0 0; padding-left: 20px; color: var(--soft); font-size: 14px; }
+.why li { margin: 4px 0; }
+.checklist { list-style: none; margin: 6px 0 0; padding: 0; }
+.checklist li { margin: 12px 0; }
+.checklist label { display: flex; gap: 12px; align-items: flex-start; margin: 0; font-size: 15px; color: var(--soft); cursor: pointer; }
+.checklist input { width: 20px; height: 20px; margin-top: 3px; flex: none; accent-color: var(--accent); }
+.checklist input:checked + span { color: var(--dim); }
+.progress { font-size: 14px; color: var(--dim); }
+.ok { color: var(--ok); font-weight: 600; }
 footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: center; }
 @media (max-width: 640px) {
   main { padding: 36px 16px 56px; }
@@ -188,38 +248,105 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: cente
     </div>
   </header>
 
-  <section>
-    <h2 data-t="step1">Step 1</h2>
-    <h3 data-t="findTitle">Find your Atmosphère version</h3>
-    <p data-t="findText">On the Switch, open <strong>System Settings › System</strong>. Under the console's name, <em>Current version</em> reads like this:</p>
-    <div class="line">20.1.0&nbsp;|&nbsp;<b>AMS 1.12.2</b>&nbsp;|&nbsp;E</div>
-    <div class="parts">
-      <div data-t="partFw"><strong>20.1.0</strong>the system firmware</div>
-      <div data-t="partAms"><strong>AMS 1.12.2</strong>your Atmosphère version: the one that matters here</div>
-      <div data-t="partMmc"><strong>E or S</strong>emuMMC or sysMMC</div>
+  <section class="wizard" id="wizard" aria-live="polite">
+    <div class="wiz-top">
+      <button type="button" class="back" id="back" data-t="back">‹ Back</button>
+      <span class="step-label" id="stepLabel"></span>
     </div>
-  </section>
+    <div class="bar" aria-hidden="true"><span id="bar"></span></div>
 
-  <section>
-    <h2 data-t="step2">Step 2</h2>
-    <h3 data-t="getTitle">Get the Xenosphere for it</h3>
-    <label for="v" data-t="inputLabel">Your Atmosphère version, your firmware, or the whole line</label>
-    <input id="v" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="1.12.2 or 20.1.0">
-    <div class="versions" id="versions" aria-label="Atmosphère versions"></div>
-    <div id="result" aria-live="polite"></div>
-  </section>
+    <div class="screen" data-s="version">
+      <h3 data-t="findTitle">Find your Atmosphère version</h3>
+      <p data-t="findText">On the Switch, open <strong>System Settings › System</strong>. Under the console's name, <em>Current version</em> reads like this:</p>
+      <div class="line">20.1.0&nbsp;|&nbsp;<b>AMS 1.12.2</b>&nbsp;|&nbsp;E</div>
+      <div class="parts">
+        <div data-t="partFw"><strong>20.1.0</strong>the system firmware</div>
+        <div data-t="partAms"><strong>AMS 1.12.2</strong>your Atmosphère version: the one that matters here</div>
+        <div data-t="partMmc"><strong>E or S</strong>emuMMC or sysMMC</div>
+      </div>
+      <label for="v" class="field" data-t="inputLabel">Type the whole line, or just the number after AMS</label>
+      <input id="v" type="text" autocomplete="off" spellcheck="false" enterkeyhint="next" placeholder="20.1.0|AMS 1.12.2|E">
+      <div id="found"></div>
+      <button type="button" class="primary" id="continue" data-t="continue" disabled>Continue</button>
+      <p class="sub" data-t="pickLabel">Or tap your Atmosphère version:</p>
+      <div class="versions" id="versions" aria-label="Atmosphère versions"></div>
+    </div>
 
-  <section>
-    <h2 data-t="step3">Step 3</h2>
-    <h3 data-t="sdTitle">Put it on the SD card</h3>
-    <ol>
-      <li data-t="sd1">Open the SD card on a PC: with a card reader, or with Hekate's USB mode (<em>Tools › USB Tools › SD Card</em>, then plug the Switch into the PC). <strong>Not DBI</strong> or another MTP app: an MTP copy can leave the old file in place without an error, and the official <code>package3</code> keeps booting.</li>
-      <li data-t="sd2">Open the zip. Copy its <code>atmosphere</code> folder onto the root of the SD card, <strong>merging</strong> it with the one there and replacing files when asked.</li>
-      <li data-t="sd3">Eject the card on the PC, then restart the Switch.</li>
-      <li data-t="sd4">Hekate: the boot entry keeps <code>fss0=atmosphere/package3</code> (or <code>pkg3=</code>), has no <code>kernel=</code> line, and keeps <code>kip1=atmosphere/kips/hoc.kip</code> if you use Horizon-OC. Fusée: nothing to change.</li>
-    </ol>
-    <p class="notice" data-t="updating">Updating Atmosphère later, or a pack such as HATS? It puts the official <code>package3</code> back, so get the Xenosphere for the new version again. Vista says so when it is missing.</p>
-    <p data-t="packs">Packs such as HATS ship the official Atmosphère: install the Xenosphere for its version over the pack, and take the standard or Horizon-OC zip (the Tinfoil one is only for a Tinfoil-patched Atmosphère).</p>
+    <div class="screen q" data-s="pack" data-q="pack">
+      <h3 data-t="qPack">Which Atmosphère do you run?</h3>
+      <div class="choices">
+        <button type="button" data-v="official" data-t="optOfficial"><strong>Official Atmosphère</strong><small>From Atmosphère's own release</small></button>
+        <button type="button" data-v="hats" data-t="optHats"><strong>A pack with official Atmosphère</strong><small>HATS and other packs that keep Atmosphère as it is</small></button>
+        <button type="button" data-v="nexus" data-t="optNexus"><strong>Nexus USB HATS</strong><small>Nexus's own Atmosphère, with games on a USB drive</small></button>
+        <button type="button" data-v="ultra" data-t="optUltra"><strong>UltraNX</strong><small>Its version line says Ultra instead of AMS</small></button>
+        <button type="button" data-v="other" data-t="optOther"><strong>Another pack, or not sure</strong><small>Its version line still says AMS</small></button>
+      </div>
+    </div>
+    <div class="screen q" data-s="nx" data-q="nx">
+      <h3 data-t="qNx">Which Nexus pack is on your SD card?</h3>
+      <p class="sub" data-t="nxHint">The zip you installed says, like <em>Nexus-NX3-Standard-HOC.zip</em>.</p>
+      <div class="choices">
+        <button type="button" data-v="match" id="nxThis"><strong>Nexus</strong></button>
+        <button type="button" data-v="other" data-t="optNxOther"><strong>Another one, or not sure</strong><small>An older pack, or a newer one</small></button>
+      </div>
+    </div>
+    <div class="screen q" data-s="hoc" data-q="hoc">
+      <h3 data-t="qHoc">Do you overclock with Horizon-OC?</h3>
+      <div class="choices">
+        <button type="button" data-v="no" data-t="optHocNo"><strong>No</strong><small>Vista doesn't need it</small></button>
+        <button type="button" data-v="yes" data-t="optHocYes"><strong>Yes</strong><small>There's a hoc.kip in atmosphere/kips</small></button>
+      </div>
+    </div>
+    <div class="screen q" data-s="tin" data-q="tin">
+      <h3 data-t="qTin">Is your Atmosphère patched for Tinfoil?</h3>
+      <div class="choices">
+        <button type="button" data-v="no" data-t="optTinNo"><strong>No, or not sure</strong><small>Most people</small></button>
+        <button type="button" data-v="yes" data-t="optTinYes"><strong>Yes</strong><small>You installed a Tinfoil-patched Atmosphère</small></button>
+      </div>
+    </div>
+    <div class="screen q" data-s="e40" data-q="e40">
+      <h3 data-t="qE40">Did your sysmodules have 40 MB on emuMMC?</h3>
+      <p class="sub" data-t="e40Hint">On firmware 20 to 22, some setups give sysmodules more memory on emuMMC than Atmosphère does: Memory Kit's stripped kernel, or packs like UltraNX. If yours did, its sysmodules may need it.</p>
+      <div class="choices">
+        <button type="button" data-v="no" data-t="optE40No"><strong>No, or not sure</strong><small>Atmosphère's own amount: most people</small></button>
+        <button type="button" data-v="yes" data-t="optE40Yes"><strong>Yes</strong><small>The web browser then can't run on emuMMC</small></button>
+      </div>
+    </div>
+    <div class="screen q" data-s="mmc" data-q="mmc">
+      <h3 data-t="qMmc">Do you boot emuMMC or sysMMC?</h3>
+      <div class="choices">
+        <button type="button" data-v="E" data-t="optMmcE"><strong>emuMMC</strong><small>The version line ends in E</small></button>
+        <button type="button" data-v="S" data-t="optMmcS"><strong>sysMMC</strong><small>The version line ends in S</small></button>
+      </div>
+    </div>
+    <div class="screen q" data-s="boot" data-q="boot">
+      <h3 data-t="qBoot">How do you start Atmosphère?</h3>
+      <div class="choices">
+        <button type="button" data-v="hekate" data-t="optHekate"><strong>Hekate</strong><small>Its menu, then a launch entry</small></button>
+        <button type="button" data-v="fusee" data-t="optFusee"><strong>Fusée</strong><small>Straight from a payload or modchip</small></button>
+        <button type="button" data-v="unsure" data-t="optBootUnsure"><strong>Not sure</strong><small>The steps cover both</small></button>
+      </div>
+    </div>
+
+    <div class="screen" data-s="review">
+      <h3 data-t="reviewTitle">Check your answers</h3>
+      <p data-t="reviewText">Make sure these match your Switch, then get your file.</p>
+      <dl class="review" id="review"></dl>
+      <button type="button" class="primary" id="getFile" data-t="getFile">Get my Xenosphere</button>
+    </div>
+
+    <div class="screen" data-s="result">
+      <h3 data-t="resultTitle">Your Xenosphere</h3>
+      <div id="result"></div>
+      <div id="install">
+        <h3 class="install" data-t="installTitle">Install it</h3>
+        <ul class="checklist" id="checklist"></ul>
+        <p class="progress" id="progress" aria-live="polite"></p>
+        <p class="notice" id="afterUpdate"></p>
+        <p class="sub" id="restore"></p>
+      </div>
+      <button type="button" class="linkish" id="startOver" data-t="startOver">Start over</button>
+    </div>
   </section>
 
   <section>
@@ -232,13 +359,21 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: cente
 
 <script>
 const RELEASES = __DATA__;
-const input = document.getElementById("v"), list = document.getElementById("versions"), result = document.getElementById("result");
+const REPO = "__REPO__";
+const DISCORD = "https://discord.gg/aZfS5TEeTh";
+// UltraNX shows "Ultra <version>" where Atmosphère shows "AMS <version>": the Atmosphère each is built on.
+const ULTRANX = { "3.1": "1.12.2" };
+const $ = id => document.getElementById(id);
+const input = $("v"), list = $("versions");
 const newest = RELEASES[0], oldest = RELEASES[RELEASES.length - 1];
 const parts = v => v.split(".").map(Number);
 const cmp = (a, b) => { const x = parts(a), y = parts(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const mb = n => n ? (n / 1048576).toFixed(1) + " MB" : "";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const REL = '<a href="https://github.com/__REPO__/releases">';
+const REL = `<a href="https://github.com/${REPO}/releases">`;
+const DISC = `<a href="${DISCORD}">`;
+const NXREL = '<a href="https://github.com/TR4UNEXUS/Nexus-USB-HATS/releases">';
+const nxLines = hoc => `<span class="lines"><code>kernel=atmosphere/mesosphere.bin</code>${hoc ? "" : "<code>kip1=atmosphere/kips/xenosphere-loader.kip</code>"}</span>`;
 
 // The page in English, Spanish and Brazilian Portuguese. The HTML holds the
 // English; TEXT has the other languages' versions of each data-t element, and
@@ -247,114 +382,279 @@ const LANGS = { en: ["English", "en"], es: ["Español", "es"], pt: ["Português"
 const TEXT = {
   es: {
     tagline: "Atmosphère ampliado: para software de PS Vita, 3DS, Windows y Android en la Switch.",
-    step1: "Paso 1", step2: "Paso 2", step3: "Paso 3", whatTitle: "Qué es",
+    step1: "Paso 1", step2: "Paso 2", step3: "Paso 3", step4: "Paso 4", whatTitle: "Qué es",
     findTitle: "Busca tu versión de Atmosphère",
     findText: "En la Switch, abre <strong>Configuración de la consola › Consola</strong>. Ahí, la <em>versión actual</em> se ve así:",
     partFw: "<strong>20.1.0</strong>el firmware de la consola",
     partAms: "<strong>AMS 1.12.2</strong>tu versión de Atmosphère: la que importa aquí",
     partMmc: "<strong>E o S</strong>emuMMC o sysMMC",
-    getTitle: "Descarga el Xenosphere para esa versión",
-    inputLabel: "Tu versión de Atmosphère, tu firmware o la línea completa",
-    sdTitle: "Cópialo a la tarjeta SD",
-    sd1: "Abre la tarjeta SD en el PC: con un lector de tarjetas o con el modo USB de Hekate (<em>Tools › USB Tools › SD Card</em> y conecta la Switch al PC). <strong>No uses DBI</strong> ni otra app MTP: una copia por MTP puede dejar el archivo viejo sin dar ningún error, y la consola sigue arrancando con el <code>package3</code> oficial.",
-    sd2: "Abre el zip. Copia su carpeta <code>atmosphere</code> a la raíz de la tarjeta SD, <strong>combinándola</strong> con la que ya está y reemplazando los archivos cuando te pregunte.",
-    sd3: "Expulsa la tarjeta en el PC y reinicia la Switch.",
-    sd4: "Hekate: la entrada de arranque mantiene <code>fss0=atmosphere/package3</code> (o <code>pkg3=</code>), no tiene ninguna línea <code>kernel=</code> y mantiene <code>kip1=atmosphere/kips/hoc.kip</code> si usas Horizon-OC. Fusée: no hay que cambiar nada.",
-    updating: "¿Vas a actualizar Atmosphère o un pack como HATS más adelante? Eso vuelve a poner el <code>package3</code> oficial, así que descarga otra vez el Xenosphere para la nueva versión. Vista te avisa cuando falta.",
-    packs: "Los packs como HATS traen el Atmosphère oficial: instala el Xenosphere de esa versión encima del pack y elige el zip estándar o el de Horizon-OC (el de Tinfoil es solo para un Atmosphère parcheado para Tinfoil).",
+    inputLabel: "Escribe la línea completa, o solo el número después de AMS",
+    pickLabel: "O toca tu versión de Atmosphère:",
+    setupTitle: "Tu configuración",
+    qPack: "¿Qué Atmosphère usas?",
+    optOfficial: "<strong>Atmosphère oficial</strong><small>De la versión oficial de Atmosphère</small>",
+    optHats: "<strong>Un pack con el Atmosphère oficial</strong><small>HATS y otros packs que no modifican Atmosphère</small>",
+    optNexus: "<strong>Nexus USB HATS</strong><small>El Atmosphère propio de Nexus, con juegos en un disco USB</small>",
+    qE40: "¿Tus sysmodules tenían 40 MB en emuMMC?",
+    e40Hint: "En los firmwares 20 a 22, algunas configuraciones dan a los sysmodules más memoria en emuMMC que Atmosphère: el kernel «stripped» de Memory Kit, o packs como UltraNX. Si la tuya lo hacía, sus sysmodules pueden necesitarla.",
+    optE40No: "<strong>No, o no estoy seguro</strong><small>La cantidad de Atmosphère: la mayoría</small>",
+    optE40Yes: "<strong>Sí</strong><small>Entonces el navegador web no funciona en emuMMC</small>",
+    qNx: "¿Qué pack de Nexus tienes en la tarjeta SD?",
+    nxHint: "Lo dice el zip que instalaste, como <em>Nexus-NX3-Standard-HOC.zip</em>.",
+    optNxOther: "<strong>Otro, o no estoy seguro</strong><small>Un pack más antiguo, o uno más nuevo</small>",
+    optUltra: "<strong>UltraNX</strong><small>Su línea de versión dice Ultra en vez de AMS</small>",
+    optOther: "<strong>Otro pack, o no estoy seguro</strong><small>Su línea de versión sigue diciendo AMS</small>",
+    qHoc: "¿Haces overclock con Horizon-OC?",
+    optHocNo: "<strong>No</strong><small>Vista no lo necesita</small>",
+    optHocYes: "<strong>Sí</strong><small>Hay un hoc.kip en atmosphere/kips</small>",
+    qTin: "¿Tu Atmosphère está parcheado para Tinfoil?",
+    optTinNo: "<strong>No, o no estoy seguro</strong><small>Lo más común</small>",
+    optTinYes: "<strong>Sí</strong><small>Instalaste un Atmosphère parcheado para Tinfoil</small>",
+    qMmc: "¿Arrancas emuMMC o sysMMC?",
+    optMmcE: "<strong>emuMMC</strong><small>La línea de versión termina en E</small>",
+    optMmcS: "<strong>sysMMC</strong><small>La línea de versión termina en S</small>",
+    qBoot: "¿Cómo inicias Atmosphère?",
+    optHekate: "<strong>Hekate</strong><small>Su menú, y luego una entrada de arranque</small>",
+    optFusee: "<strong>Fusée</strong><small>Directo desde un payload o modchip</small>",
+    optBootUnsure: "<strong>No estoy seguro</strong><small>Los pasos cubren ambos</small>",
+    resultTitle: "Tu Xenosphere",
+    back: "‹ Atrás", continue: "Continuar", reviewTitle: "Revisa tus respuestas",
+    reviewText: "Comprueba que coinciden con tu Switch y luego descarga tu archivo.", getFile: "Obtener mi Xenosphere", startOver: "Empezar de nuevo",
+    installTitle: "Instálalo",
     whatText: 'Xenosphere es la versión oficial de Atmosphère con su kernel y su Loader recompilados para <a href="https://github.com/aks796/Vista">Vista</a> (PS Vita), un port de 3DS en desarrollo, <a href="https://github.com/autorunhq/autorun">Autorun</a> (Windows) y los ports de <a href="https://github.com/aks796/android32">android32</a>. Cada cambio afecta solo a los programas que nombra: el sistema y todos los demás programas funcionan exactamente igual que con la versión oficial. El código fuente y los scripts para compilarlo están en <a href="https://github.com/__REPO__">GitHub</a>.',
     footer: 'Hecho por <a href="https://github.com/aks796">aks796</a>, que trajo el software nativo de 32 bits a la Switch. Gratis, con apoyo en <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>Xenosphere está hecho a partir de <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) y no es una versión de Atmosphère. Compilado el __DATE__.',
   },
   pt: {
     tagline: "Atmosphère ampliado: para software de PS Vita, 3DS, Windows e Android no Switch.",
-    step1: "Passo 1", step2: "Passo 2", step3: "Passo 3", whatTitle: "O que é",
+    step1: "Passo 1", step2: "Passo 2", step3: "Passo 3", step4: "Passo 4", whatTitle: "O que é",
     findTitle: "Descubra sua versão do Atmosphère",
     findText: "No Switch, abra <strong>Configurações do console › Sistema</strong>. Lá, a <em>versão atual</em> aparece assim:",
     partFw: "<strong>20.1.0</strong>o firmware do console",
     partAms: "<strong>AMS 1.12.2</strong>sua versão do Atmosphère: é ela que importa aqui",
     partMmc: "<strong>E ou S</strong>emuMMC ou sysMMC",
-    getTitle: "Baixe o Xenosphere para essa versão",
-    inputLabel: "Sua versão do Atmosphère, seu firmware ou a linha inteira",
-    sdTitle: "Coloque no cartão SD",
-    sd1: "Abra o cartão SD no PC: com um leitor de cartão ou com o modo USB do Hekate (<em>Tools › USB Tools › SD Card</em> e ligue o Switch no PC). <strong>Não use o DBI</strong> nem outro app MTP: uma cópia por MTP pode deixar o arquivo antigo no lugar sem dar erro nenhum, e o console continua iniciando com o <code>package3</code> oficial.",
-    sd2: "Abra o zip. Copie a pasta <code>atmosphere</code> dele para a raiz do cartão SD, <strong>mesclando</strong> com a que já está lá e substituindo os arquivos quando perguntar.",
-    sd3: "Ejete o cartão no PC e reinicie o Switch.",
-    sd4: "Hekate: a entrada de boot mantém <code>fss0=atmosphere/package3</code> (ou <code>pkg3=</code>), não tem nenhuma linha <code>kernel=</code> e mantém <code>kip1=atmosphere/kips/hoc.kip</code> se você usa o Horizon-OC. Fusée: não precisa mudar nada.",
-    updating: "Vai atualizar o Atmosphère ou um pack como o HATS depois? Isso coloca o <code>package3</code> oficial de volta, então baixe de novo o Xenosphere para a nova versão. O Vista avisa quando ele estiver faltando.",
-    packs: "Packs como o HATS vêm com o Atmosphère oficial: instale o Xenosphere da versão dele por cima do pack e escolha o zip padrão ou o do Horizon-OC (o do Tinfoil é só para um Atmosphère com o patch do Tinfoil).",
+    inputLabel: "Digite a linha inteira, ou só o número depois de AMS",
+    pickLabel: "Ou toque na sua versão do Atmosphère:",
+    setupTitle: "Sua configuração",
+    qPack: "Qual Atmosphère você usa?",
+    optOfficial: "<strong>Atmosphère oficial</strong><small>Da versão oficial do Atmosphère</small>",
+    optHats: "<strong>Um pack com o Atmosphère oficial</strong><small>HATS e outros packs que não mudam o Atmosphère</small>",
+    optNexus: "<strong>Nexus USB HATS</strong><small>O Atmosphère próprio do Nexus, com jogos num drive USB</small>",
+    qE40: "Seus sysmodules tinham 40 MB no emuMMC?",
+    e40Hint: "Nos firmwares 20 a 22, algumas configurações dão aos sysmodules mais memória no emuMMC do que o Atmosphère: o kernel “stripped” do Memory Kit, ou packs como o UltraNX. Se a sua dava, os sysmodules dela podem precisar disso.",
+    optE40No: "<strong>Não, ou não tenho certeza</strong><small>A quantidade do Atmosphère: a maioria</small>",
+    optE40Yes: "<strong>Sim</strong><small>Aí o navegador da web não funciona no emuMMC</small>",
+    qNx: "Qual pack do Nexus está no seu cartão SD?",
+    nxHint: "O zip que você instalou diz, como <em>Nexus-NX3-Standard-HOC.zip</em>.",
+    optNxOther: "<strong>Outro, ou não tenho certeza</strong><small>Um pack mais antigo, ou um mais novo</small>",
+    optUltra: "<strong>UltraNX</strong><small>A linha de versão diz Ultra em vez de AMS</small>",
+    optOther: "<strong>Outro pack, ou não tenho certeza</strong><small>A linha de versão ainda diz AMS</small>",
+    qHoc: "Você faz overclock com o Horizon-OC?",
+    optHocNo: "<strong>Não</strong><small>O Vista não precisa dele</small>",
+    optHocYes: "<strong>Sim</strong><small>Há um hoc.kip em atmosphere/kips</small>",
+    qTin: "Seu Atmosphère tem o patch para o Tinfoil?",
+    optTinNo: "<strong>Não, ou não tenho certeza</strong><small>A maioria das pessoas</small>",
+    optTinYes: "<strong>Sim</strong><small>Você instalou um Atmosphère com o patch do Tinfoil</small>",
+    qMmc: "Você inicia o emuMMC ou o sysMMC?",
+    optMmcE: "<strong>emuMMC</strong><small>A linha de versão termina em E</small>",
+    optMmcS: "<strong>sysMMC</strong><small>A linha de versão termina em S</small>",
+    qBoot: "Como você inicia o Atmosphère?",
+    optHekate: "<strong>Hekate</strong><small>O menu dele, e depois uma entrada de boot</small>",
+    optFusee: "<strong>Fusée</strong><small>Direto de um payload ou modchip</small>",
+    optBootUnsure: "<strong>Não tenho certeza</strong><small>Os passos cobrem os dois</small>",
+    resultTitle: "Seu Xenosphere",
+    back: "‹ Voltar", continue: "Continuar", reviewTitle: "Confira suas respostas",
+    reviewText: "Confira se batem com o seu Switch e depois baixe o seu arquivo.", getFile: "Obter meu Xenosphere", startOver: "Começar de novo",
+    installTitle: "Instale",
     whatText: 'O Xenosphere é a versão oficial do Atmosphère com o kernel e o Loader recompilados para o <a href="https://github.com/aks796/Vista">Vista</a> (PS Vita), um port de 3DS em andamento, o <a href="https://github.com/autorunhq/autorun">Autorun</a> (Windows) e os ports do <a href="https://github.com/aks796/android32">android32</a>. Cada mudança vale só para os programas que ela cita: o sistema e todos os outros programas rodam exatamente como na versão oficial. O código-fonte e os scripts de build estão no <a href="https://github.com/__REPO__">GitHub</a>.',
     footer: 'Feito por <a href="https://github.com/aks796">aks796</a>, que trouxe software nativo de 32 bits para o Switch. Gratuito, com apoio pelo <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>O Xenosphere é feito a partir do <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) e não é uma versão do Atmosphère. Compilado em __DATE__.',
   },
 };
 const MSG = {
   en: {
-    placeholder: "1.12.2 or 20.1.0", versions: "Atmosphère versions", upTo: f => "Firmware up to " + f,
-    tinfoilWhy: "Only if you use Tinfoil: the one kernel change Tinfoil's patched Atmosphère builds make.",
-    hocTinfoil: h => `With the Tinfoil change (and Horizon-OC ${h}'s loader)`,
-    hoc: h => `With Horizon-OC ${h}'s loader`,
-    hocWhy: "Only if you overclock with Horizon-OC: Vista doesn't need it. It starts with Horizon-OC's default settings, which hoc-clk changes.",
-    tinfoil: "With the Tinfoil change", standard: "The standard build.", download: "Download: ",
+    placeholder: "20.1.0|AMS 1.12.2|E", versions: "Atmosphère versions", upTo: f => "Firmware up to " + f,
+    fwChip: f => `Firmware ${f}`, amsChip: a => `Atmosphère ${a}`, ultraChip: u => `UltraNX ${u}`, mmcE: "emuMMC", mmcS: "sysMMC",
+    ultraKnown: (u, a) => `UltraNX ${u} is built on Atmosphère ${a}.`,
+    ultraUnknown: u => `UltraNX ${u}: its release notes say which Atmosphère it's built on. Tap that version below.`,
+    tooNew: (q, n) => `There is no Xenosphere for Atmosphère ${q} yet: the newest is for ${n}. Watch the ${REL}releases</a>, or keep Atmosphère ${n} for now.`,
+    tooOld: (o, n, nf) => `Xenosphere starts at Atmosphère ${o}. Update Atmosphère first (to ${n} if your firmware is ${nf} or older), then come back.`,
+    none: q => `There is no Xenosphere made for Atmosphère ${q}. Check the version on the Switch: the ones there are are listed above.`,
+    over: (a, f, q) => `Atmosphère ${a} supports firmware up to ${f}, and this Switch has ${q}. Update Atmosphère first, then come back.`,
+    noFw: (q, n, nf) => `No Atmosphère release supports firmware ${q} yet: the newest, ${n}, goes up to ${nf}.`,
+    fwOnly: (q, a, b) => a === b ? `Firmware ${q} runs Atmosphère ${a}. Tap the Atmosphère version you have below (the number after AMS).`
+                                 : `Firmware ${q} runs Atmosphère ${a} to ${b}. Tap the one you have below (the number after AMS).`,
     cardTitle: a => `Xenosphere for Atmosphère ${a}`,
     meta: f => `System firmware up to ${f}`,
     pre: " · pre-release: not tested on hardware with every version yet",
+    download: f => `Download ${f}`,
     files: "All files of this release, and its notes:",
-    tooNew: (q, n) => `There is no Xenosphere for Atmosphère ${q} yet: the newest is for ${n}. Watch the ${REL}releases</a>, or keep Atmosphère ${n} for now.`,
-    tooOld: (o, n, nf) => `Xenosphere starts at Atmosphère ${o}. Update Atmosphère first (to ${n} if your firmware is ${nf} or older), then get the Xenosphere for it.`,
-    none: q => `There is no Xenosphere made for Atmosphère ${q}. Check the version on the Switch; the ones there are are listed above.`,
-    over: (a, f, q) => `Atmosphère ${a} supports firmware up to ${f}, and this Switch reports ${q}: update Atmosphère first, then get the Xenosphere for it.`,
-    noFw: (q, n, nf) => `No Atmosphère release here supports firmware ${q} yet: the newest, ${n}, goes up to ${nf}. Watch the ${REL}releases</a>.`,
-    range: (a, b, q) => `Atmosphère ${a} to ${b} support firmware ${q}.`,
-    one: (a, q) => `Atmosphère ${a} supports firmware ${q}.`,
-    take: a => `Already on Atmosphère? Take the Xenosphere for the version you run (the number after AMS, or tap it above); setting up, take this one with Atmosphère ${a}.`,
+    whyStandard: "The standard build: what Vista needs.",
+    whyHoc: h => `With Horizon-OC ${h}'s loader (hoc.kip), built from that release's own code.`,
+    whyTin: "With the Tinfoil change.",
+    whyE40: "With 40 MB for sysmodules on emuMMC, as UltraNX's and Memory Kit's kernels give. With it, the web browser can't run on emuMMC.",
+    e40S: "The 40 MB change only applies on emuMMC, so on sysMMC this is the zip to take.",
+    whyUltraKip: "UltraNX's own hoc.kip and Ultra-Tuner settings stay: this zip doesn't touch them.",
+    whyUltraS: "On sysMMC, UltraNX gives sysmodules no extra memory, so the standard zip matches it.",
+    noE40: `There's no 40 MB zip for this Atmosphère yet, so this is the standard one. If the pack's sysmodules don't start with it, ask on ${DISC}Vista's Discord</a>.`,
+    noE40With: `There's no 40 MB zip with Horizon-OC or Tinfoil for this Atmosphère, so this one gives sysmodules Atmosphère's own amount. If they don't start with it, take the plain 40 MB zip from ${REL}the release</a> instead, or ask on ${DISC}Vista's Discord</a>.`,
+    noHoc: "There's no Horizon-OC zip for this Atmosphère, so this one leaves your hoc.kip as it is: Vista still runs, with a bit less memory.",
+    noTin: "There's no Tinfoil zip for this Atmosphère, so this is the standard one.",
+    skipKip: "This release only has Horizon-OC zips: from it, copy only package3 and mesosphere.bin, and leave out kips/hoc.kip.",
+    otherPack: `If your pack changes Atmosphère's kernel itself, ask on ${DISC}Vista's Discord</a> before installing.`,
+    cBackup: "Make a folder named <code>xenosphere-backup</code> at the root of the SD card and copy into it your current <code>atmosphere/package3</code>, plus <code>atmosphere/mesosphere.bin</code> and <code>atmosphere/kips/hoc.kip</code> if you have them. Nothing loads from that folder.",
+    restore: "To go back: copy the files in <code>xenosphere-backup</code> back to where they were, and delete <code>atmosphere/mesosphere.bin</code> if you had none before (Fusée would still load Xenosphere's kernel from it).",
+    cConnect: "Open the SD card on a PC: with a card reader, or with Hekate's USB mode (<em>Tools › USB Tools › SD Card</em>). <strong>Not DBI</strong> or another MTP app: it can leave the old file in place without an error.",
+    cCopy: "Open the zip and copy its <code>atmosphere</code> folder onto the root of the SD card, <strong>merging</strong> folders and replacing files when asked.",
+    cCopyNoKip: "Open the zip and copy <code>atmosphere/package3</code> and <code>atmosphere/mesosphere.bin</code> into the SD card's <code>atmosphere</code> folder, replacing the old ones. Leave out <code>kips</code>.",
+    cHekate: hoc => `In <code>bootloader/hekate_ipl.ini</code>, the entry you start has <code>pkg3=atmosphere/package3</code> (or <code>fss0=</code>), no <code>kernel=</code> line${hoc ? ", and <code>kip1=atmosphere/kips/hoc.kip</code>" : ""}. Change it if not.`,
+    cHekateMaybe: hoc => `If you start from Hekate: in <code>bootloader/hekate_ipl.ini</code>, the entry you start has <code>pkg3=atmosphere/package3</code> (or <code>fss0=</code>), no <code>kernel=</code> line${hoc ? ", and <code>kip1=atmosphere/kips/hoc.kip</code>" : ""}. Fusée needs nothing.`,
+    cEject: "Eject the card on the PC, put it back in the Switch and start Atmosphère the way you always do.",
+    cCheck: a => `Check: System Settings › System still shows <strong>AMS ${a}</strong>, and Vista starts without saying Xenosphere is missing.`,
+    cCheckUltra: "Check: Vista starts without saying Xenosphere is missing.",
+    progress: (n, t) => `${n} of ${t} done`,
+    stepOf: (n, t) => `Question ${n} of ${t}`, reviewStep: "Review", doneStep: "Your file", change: "Change",
+    rVersion: "Atmosphère version", r_pack: "Atmosphère you run", r_nx: "Nexus pack", r_hoc: "Horizon-OC", r_tin: "Tinfoil", r_e40: "40 MB on emuMMC", r_mmc: "emuMMC or sysMMC", r_boot: "Starts with",
+    allDone: "All done. Enjoy your games!",
+    afterUpdate: "After every update of Atmosphère or your pack, come back here: the update puts the official <code>package3</code> back, and Vista says Xenosphere is missing.",
+    nxThis: n => `<strong>Nexus ${n}</strong><small>Its zip was named Nexus-${n}-…</small>`,
+    nxFor: (n, a) => `Nexus ${n} (Atmosphère ${a})`,
+    noNexus: (a, list) => `There's no Xenosphere for a Nexus pack on Atmosphère ${a}.` + (list ? ` There is one for ${list}: update Nexus with ${NXREL}its installer</a>, then come back.` : ""),
+    nxOther: n => `Xenosphere's Nexus zip replaces one of Nexus ${n}'s files, so it fits only ${n}. With an older pack, update Nexus to ${n} with ${NXREL}its installer</a> (it keeps your USB library), then come back. With a newer one, there's no zip for it yet: watch the ${REL}releases</a>, or ask on ${DISC}Vista's Discord</a>.`,
+    nxNoZip: n => `There's no Xenosphere zip for that Nexus ${n} pack yet. Ask on ${DISC}Vista's Discord</a>.`,
+    whyNexus: n => `For Nexus ${n}: its USB support and its own package3 stay as they are.`,
+    whyNexusHoc: h => `With Horizon-OC ${h}'s loader (hoc.kip), the version in Nexus's HOC packs.`,
+    cBackupNexus: hoc => `Make a folder named <code>xenosphere-backup</code> at the root of the SD card and copy into it <code>atmosphere/kips/nexus-loader.kip</code>${hoc ? ", <code>atmosphere/kips/hoc.kip</code>" : ""} and <code>bootloader/hekate_ipl.ini</code>. Nothing loads from that folder.`,
+    cCopyNexus: hoc => `Open the zip and copy its <code>atmosphere</code> folder onto the root of the SD card, <strong>merging</strong> folders and replacing files when asked. It replaces <code>nexus-loader.kip</code>${hoc ? " and <code>hoc.kip</code>" : ""} and adds <code>mesosphere.bin</code>${hoc ? "" : " and <code>xenosphere-loader.kip</code>"}. Nexus's <code>package3</code> stays.`,
+    cHekateNexus: hoc => `In <code>bootloader/hekate_ipl.ini</code>, find every entry with <code>kip1=atmosphere/kips/nexus-loader.kip</code> (emuMMC and sysMMC) and add under its <code>pkg3=</code> line: ${nxLines(hoc)}Leave the other lines, and the Stock entry, as they are.`,
+    cCheckNexus: a => `Check: System Settings › System still shows <strong>AMS ${a}</strong>, a game on your USB drive still starts, and Vista starts without saying Xenosphere is missing.`,
+    afterUpdateNexus: n => `This zip fits Nexus ${n} only. Before you update Nexus, take the lines you added out of hekate_ipl.ini (a Nexus on a newer Atmosphère won't start with this kernel), then come back here for the zip that fits the new one.`,
+    restoreNexus: hoc => `To go back: copy the files in <code>xenosphere-backup</code> back to where they were (hekate_ipl.ini too), and delete <code>atmosphere/mesosphere.bin</code>${hoc ? "" : " and <code>atmosphere/kips/xenosphere-loader.kip</code>"}.`,
   },
   es: {
-    placeholder: "1.12.2 o 20.1.0", versions: "Versiones de Atmosphère", upTo: f => "Firmware hasta " + f,
-    tinfoilWhy: "Solo si usas Tinfoil: el único cambio de kernel que hacen las versiones de Atmosphère parcheadas para Tinfoil.",
-    hocTinfoil: h => `Con el cambio de Tinfoil (y el loader de Horizon-OC ${h})`,
-    hoc: h => `Con el loader de Horizon-OC ${h}`,
-    hocWhy: "Solo si haces overclock con Horizon-OC: Vista no lo necesita. Empieza con los ajustes por defecto de Horizon-OC, que hoc-clk cambia.",
-    tinfoil: "Con el cambio de Tinfoil", standard: "La versión estándar.", download: "Descargar: ",
+    placeholder: "20.1.0|AMS 1.12.2|E", versions: "Versiones de Atmosphère", upTo: f => "Firmware hasta " + f,
+    fwChip: f => `Firmware ${f}`, amsChip: a => `Atmosphère ${a}`, ultraChip: u => `UltraNX ${u}`, mmcE: "emuMMC", mmcS: "sysMMC",
+    ultraKnown: (u, a) => `UltraNX ${u} usa Atmosphère ${a}.`,
+    ultraUnknown: u => `UltraNX ${u}: sus notas de versión dicen qué Atmosphère usa. Toca esa versión abajo.`,
+    tooNew: (q, n) => `Todavía no hay Xenosphere para Atmosphère ${q}: el más nuevo es para ${n}. Atento a las ${REL}releases</a>, o quédate en Atmosphère ${n} por ahora.`,
+    tooOld: (o, n, nf) => `Xenosphere empieza en Atmosphère ${o}. Primero actualiza Atmosphère (a ${n} si tu firmware es ${nf} o anterior) y luego vuelve.`,
+    none: q => `No hay un Xenosphere hecho para Atmosphère ${q}. Revisa la versión en la Switch: las que existen están arriba.`,
+    over: (a, f, q) => `Atmosphère ${a} es compatible con firmware hasta ${f}, y esta Switch tiene ${q}. Primero actualiza Atmosphère y luego vuelve.`,
+    noFw: (q, n, nf) => `Todavía ninguna versión de Atmosphère es compatible con el firmware ${q}: la más nueva, ${n}, llega hasta ${nf}.`,
+    fwOnly: (q, a, b) => a === b ? `El firmware ${q} usa Atmosphère ${a}. Toca abajo la versión de Atmosphère que tienes (el número después de AMS).`
+                                 : `El firmware ${q} usa Atmosphère ${a} a ${b}. Toca abajo la que tienes (el número después de AMS).`,
     cardTitle: a => `Xenosphere para Atmosphère ${a}`,
     meta: f => `Firmware de la consola hasta ${f}`,
     pre: " · prerelease: todavía no se probó en la consola con todas las versiones",
+    download: f => `Descargar ${f}`,
     files: "Todos los archivos de esta versión y sus notas:",
-    tooNew: (q, n) => `Todavía no hay Xenosphere para Atmosphère ${q}: el más nuevo es para ${n}. Atento a las ${REL}releases</a>, o quédate en Atmosphère ${n} por ahora.`,
-    tooOld: (o, n, nf) => `Xenosphere empieza en Atmosphère ${o}. Primero actualiza Atmosphère (a ${n} si tu firmware es ${nf} o anterior) y luego descarga el Xenosphere para esa versión.`,
-    none: q => `No hay un Xenosphere hecho para Atmosphère ${q}. Revisa la versión en la Switch; las que existen están arriba.`,
-    over: (a, f, q) => `Atmosphère ${a} es compatible con firmware hasta ${f}, y esta Switch dice ${q}: primero actualiza Atmosphère y luego descarga el Xenosphere para esa versión.`,
-    noFw: (q, n, nf) => `Todavía no hay ninguna versión de Atmosphère aquí compatible con el firmware ${q}: la más nueva, ${n}, llega hasta ${nf}. Atento a las ${REL}releases</a>.`,
-    range: (a, b, q) => `Atmosphère ${a} a ${b} son compatibles con el firmware ${q}.`,
-    one: (a, q) => `Atmosphère ${a} es compatible con el firmware ${q}.`,
-    take: a => `¿Ya tienes Atmosphère? Elige el Xenosphere de la versión que usas (el número después de AMS, o tócalo arriba); si estás instalando desde cero, usa este con Atmosphère ${a}.`,
+    whyStandard: "La versión estándar: la que necesita Vista.",
+    whyHoc: h => `Con el loader de Horizon-OC ${h} (hoc.kip), compilado del código de esa versión.`,
+    whyTin: "Con el cambio de Tinfoil.",
+    whyE40: "Con 40 MB para los sysmodules en emuMMC, como dan los kernels de UltraNX y Memory Kit. Con él, el navegador web no funciona en emuMMC.",
+    e40S: "Los 40 MB solo cambian algo en emuMMC, así que en sysMMC este es el zip que necesitas.",
+    whyUltraKip: "El hoc.kip de UltraNX y los ajustes de Ultra-Tuner se quedan: este zip no los toca.",
+    whyUltraS: "En sysMMC, UltraNX no da memoria extra a los sysmodules, así que el zip estándar es igual.",
+    noE40: `Todavía no hay zip de 40 MB para este Atmosphère, así que este es el estándar. Si los sysmodules del pack no arrancan con él, pregunta en el ${DISC}Discord de Vista</a>.`,
+    noE40With: `No hay zip de 40 MB con Horizon-OC o Tinfoil para este Atmosphère, así que este da a los sysmodules la cantidad de Atmosphère. Si no arrancan con él, usa el zip de 40 MB sencillo de ${REL}la versión</a>, o pregunta en el ${DISC}Discord de Vista</a>.`,
+    noHoc: "No hay zip de Horizon-OC para este Atmosphère, así que este deja tu hoc.kip como está: Vista funciona igual, con un poco menos de memoria.",
+    noTin: "No hay zip de Tinfoil para este Atmosphère, así que este es el estándar.",
+    skipKip: "Esta versión solo tiene zips de Horizon-OC: copia solo package3 y mesosphere.bin, y deja fuera kips/hoc.kip.",
+    otherPack: `Si tu pack modifica el kernel de Atmosphère, pregunta en el ${DISC}Discord de Vista</a> antes de instalar.`,
+    cBackup: "Crea una carpeta llamada <code>xenosphere-backup</code> en la raíz de la tarjeta SD y copia en ella tu <code>atmosphere/package3</code> actual, y también <code>atmosphere/mesosphere.bin</code> y <code>atmosphere/kips/hoc.kip</code> si los tienes. Nada se carga desde esa carpeta.",
+    restore: "Para volver atrás: copia los archivos de <code>xenosphere-backup</code> a donde estaban, y borra <code>atmosphere/mesosphere.bin</code> si antes no tenías uno (Fusée seguiría cargando el kernel de Xenosphere desde ahí).",
+    cConnect: "Abre la tarjeta SD en el PC: con un lector de tarjetas o con el modo USB de Hekate (<em>Tools › USB Tools › SD Card</em>). <strong>No uses DBI</strong> ni otra app MTP: puede dejar el archivo viejo sin dar ningún error.",
+    cCopy: "Abre el zip y copia su carpeta <code>atmosphere</code> a la raíz de la tarjeta SD, <strong>combinando</strong> carpetas y reemplazando los archivos cuando te pregunte.",
+    cCopyNoKip: "Abre el zip y copia <code>atmosphere/package3</code> y <code>atmosphere/mesosphere.bin</code> a la carpeta <code>atmosphere</code> de la SD, reemplazando los viejos. Deja fuera <code>kips</code>.",
+    cHekate: hoc => `En <code>bootloader/hekate_ipl.ini</code>, la entrada que arrancas tiene <code>pkg3=atmosphere/package3</code> (o <code>fss0=</code>), ninguna línea <code>kernel=</code>${hoc ? " y <code>kip1=atmosphere/kips/hoc.kip</code>" : ""}. Cámbiala si no.`,
+    cHekateMaybe: hoc => `Si arrancas desde Hekate: en <code>bootloader/hekate_ipl.ini</code>, la entrada que arrancas tiene <code>pkg3=atmosphere/package3</code> (o <code>fss0=</code>), ninguna línea <code>kernel=</code>${hoc ? " y <code>kip1=atmosphere/kips/hoc.kip</code>" : ""}. Fusée no necesita nada.`,
+    cEject: "Expulsa la tarjeta en el PC, vuelve a ponerla en la Switch e inicia Atmosphère como siempre.",
+    cCheck: a => `Comprueba: Configuración de la consola › Consola sigue mostrando <strong>AMS ${a}</strong>, y Vista arranca sin decir que falta Xenosphere.`,
+    cCheckUltra: "Comprueba: Vista arranca sin decir que falta Xenosphere.",
+    progress: (n, t) => `${n} de ${t} hechos`,
+    stepOf: (n, t) => `Pregunta ${n} de ${t}`, reviewStep: "Revisión", doneStep: "Tu archivo", change: "Cambiar",
+    rVersion: "Versión de Atmosphère", r_pack: "Atmosphère que usas", r_nx: "Pack de Nexus", r_hoc: "Horizon-OC", r_tin: "Tinfoil", r_e40: "40 MB en emuMMC", r_mmc: "emuMMC o sysMMC", r_boot: "Inicias con",
+    allDone: "Listo. ¡A jugar!",
+    afterUpdate: "Después de cada actualización de Atmosphère o de tu pack, vuelve aquí: la actualización vuelve a poner el <code>package3</code> oficial, y Vista dice que falta Xenosphere.",
+    nxThis: n => `<strong>Nexus ${n}</strong><small>Su zip se llamaba Nexus-${n}-…</small>`,
+    nxFor: (n, a) => `Nexus ${n} (Atmosphère ${a})`,
+    noNexus: (a, list) => `No hay Xenosphere para un pack de Nexus con Atmosphère ${a}.` + (list ? ` Hay uno para ${list}: actualiza Nexus con ${NXREL}su instalador</a> y vuelve aquí.` : ""),
+    nxOther: n => `El zip de Xenosphere para Nexus reemplaza un archivo de Nexus ${n}, así que solo sirve para ${n}. Con un pack más antiguo, actualiza Nexus a ${n} con ${NXREL}su instalador</a> (conserva tu biblioteca USB) y vuelve aquí. Con uno más nuevo, todavía no hay zip: sigue las ${REL}versiones</a> o pregunta en el ${DISC}Discord de Vista</a>.`,
+    nxNoZip: n => `Todavía no hay un zip de Xenosphere para ese pack de Nexus ${n}. Pregunta en el ${DISC}Discord de Vista</a>.`,
+    whyNexus: n => `Para Nexus ${n}: su soporte USB y su propio package3 se quedan como están.`,
+    whyNexusHoc: h => `Con el loader de Horizon-OC ${h} (hoc.kip), la versión de los packs HOC de Nexus.`,
+    cBackupNexus: hoc => `Crea una carpeta llamada <code>xenosphere-backup</code> en la raíz de la tarjeta SD y copia en ella <code>atmosphere/kips/nexus-loader.kip</code>${hoc ? ", <code>atmosphere/kips/hoc.kip</code>" : ""} y <code>bootloader/hekate_ipl.ini</code>. Nada se carga desde esa carpeta.`,
+    cCopyNexus: hoc => `Abre el zip y copia su carpeta <code>atmosphere</code> a la raíz de la tarjeta SD, <strong>combinando</strong> carpetas y reemplazando los archivos cuando te pregunte. Reemplaza <code>nexus-loader.kip</code>${hoc ? " y <code>hoc.kip</code>" : ""} y añade <code>mesosphere.bin</code>${hoc ? "" : " y <code>xenosphere-loader.kip</code>"}. El <code>package3</code> de Nexus se queda.`,
+    cHekateNexus: hoc => `En <code>bootloader/hekate_ipl.ini</code>, busca cada entrada con <code>kip1=atmosphere/kips/nexus-loader.kip</code> (emuMMC y sysMMC) y añade debajo de su línea <code>pkg3=</code>: ${nxLines(hoc)}Deja como están las demás líneas y la entrada Stock.`,
+    cCheckNexus: a => `Comprueba: Configuración de la consola › Consola sigue mostrando <strong>AMS ${a}</strong>, un juego de tu disco USB sigue abriendo, y Vista arranca sin decir que falta Xenosphere.`,
+    afterUpdateNexus: n => `Este zip solo sirve para Nexus ${n}. Antes de actualizar Nexus, quita de hekate_ipl.ini las líneas que añadiste (un Nexus con un Atmosphère más nuevo no arranca con este kernel) y luego vuelve aquí por el zip que le corresponda.`,
+    restoreNexus: hoc => `Para volver atrás: copia los archivos de <code>xenosphere-backup</code> a donde estaban (también hekate_ipl.ini), y borra <code>atmosphere/mesosphere.bin</code>${hoc ? "" : " y <code>atmosphere/kips/xenosphere-loader.kip</code>"}.`,
   },
   pt: {
-    placeholder: "1.12.2 ou 20.1.0", versions: "Versões do Atmosphère", upTo: f => "Firmware até " + f,
-    tinfoilWhy: "Só se você usa o Tinfoil: a única mudança de kernel que as versões do Atmosphère com patch do Tinfoil fazem.",
-    hocTinfoil: h => `Com a mudança do Tinfoil (e o loader do Horizon-OC ${h})`,
-    hoc: h => `Com o loader do Horizon-OC ${h}`,
-    hocWhy: "Só se você faz overclock com o Horizon-OC: o Vista não precisa dele. Ele começa com as configurações padrão do Horizon-OC, que o hoc-clk altera.",
-    tinfoil: "Com a mudança do Tinfoil", standard: "A versão padrão.", download: "Baixar: ",
+    placeholder: "20.1.0|AMS 1.12.2|E", versions: "Versões do Atmosphère", upTo: f => "Firmware até " + f,
+    fwChip: f => `Firmware ${f}`, amsChip: a => `Atmosphère ${a}`, ultraChip: u => `UltraNX ${u}`, mmcE: "emuMMC", mmcS: "sysMMC",
+    ultraKnown: (u, a) => `O UltraNX ${u} usa o Atmosphère ${a}.`,
+    ultraUnknown: u => `UltraNX ${u}: as notas de versão dele dizem qual Atmosphère ele usa. Toque nessa versão abaixo.`,
+    tooNew: (q, n) => `Ainda não existe Xenosphere para o Atmosphère ${q}: o mais novo é para o ${n}. Fique de olho nas ${REL}releases</a>, ou continue no Atmosphère ${n} por enquanto.`,
+    tooOld: (o, n, nf) => `O Xenosphere começa no Atmosphère ${o}. Primeiro atualize o Atmosphère (para o ${n} se o seu firmware for ${nf} ou anterior) e depois volte.`,
+    none: q => `Não existe um Xenosphere feito para o Atmosphère ${q}. Confira a versão no Switch: as que existem estão listadas acima.`,
+    over: (a, f, q) => `O Atmosphère ${a} suporta firmware até ${f}, e este Switch tem o ${q}. Primeiro atualize o Atmosphère e depois volte.`,
+    noFw: (q, n, nf) => `Ainda nenhuma versão do Atmosphère suporta o firmware ${q}: a mais nova, ${n}, vai até ${nf}.`,
+    fwOnly: (q, a, b) => a === b ? `O firmware ${q} usa o Atmosphère ${a}. Toque abaixo na versão do Atmosphère que você tem (o número depois de AMS).`
+                                 : `O firmware ${q} usa do Atmosphère ${a} ao ${b}. Toque abaixo na que você tem (o número depois de AMS).`,
     cardTitle: a => `Xenosphere para Atmosphère ${a}`,
     meta: f => `Firmware do console até ${f}`,
     pre: " · pré-lançamento: ainda não testado no console com todas as versões",
+    download: f => `Baixar ${f}`,
     files: "Todos os arquivos desta versão e as notas dela:",
-    tooNew: (q, n) => `Ainda não existe Xenosphere para o Atmosphère ${q}: o mais novo é para o ${n}. Fique de olho nas ${REL}releases</a>, ou continue no Atmosphère ${n} por enquanto.`,
-    tooOld: (o, n, nf) => `O Xenosphere começa no Atmosphère ${o}. Primeiro atualize o Atmosphère (para o ${n} se o seu firmware for ${nf} ou anterior) e depois baixe o Xenosphere para essa versão.`,
-    none: q => `Não existe um Xenosphere feito para o Atmosphère ${q}. Confira a versão no Switch; as que existem estão listadas acima.`,
-    over: (a, f, q) => `O Atmosphère ${a} suporta firmware até ${f}, e este Switch informa ${q}: primeiro atualize o Atmosphère e depois baixe o Xenosphere para essa versão.`,
-    noFw: (q, n, nf) => `Ainda nenhuma versão do Atmosphère aqui suporta o firmware ${q}: a mais nova, ${n}, vai até ${nf}. Fique de olho nas ${REL}releases</a>.`,
-    range: (a, b, q) => `Do Atmosphère ${a} ao ${b}, todos suportam o firmware ${q}.`,
-    one: (a, q) => `O Atmosphère ${a} suporta o firmware ${q}.`,
-    take: a => `Já tem o Atmosphère? Pegue o Xenosphere da versão que você usa (o número depois de AMS, ou toque nele acima); se está instalando do zero, use este com o Atmosphère ${a}.`,
+    whyStandard: "A versão padrão: a que o Vista precisa.",
+    whyHoc: h => `Com o loader do Horizon-OC ${h} (hoc.kip), feito a partir do código dessa versão.`,
+    whyTin: "Com a mudança do Tinfoil.",
+    whyE40: "Com 40 MB para os sysmodules no emuMMC, como os kernels do UltraNX e do Memory Kit dão. Com ele, o navegador da web não funciona no emuMMC.",
+    e40S: "Os 40 MB só mudam algo no emuMMC, então no sysMMC este é o zip certo.",
+    whyUltraKip: "O hoc.kip do UltraNX e as configurações do Ultra-Tuner continuam: este zip não mexe neles.",
+    whyUltraS: "No sysMMC, o UltraNX não dá memória extra aos sysmodules, então o zip padrão é igual.",
+    noE40: `Ainda não existe zip de 40 MB para este Atmosphère, então este é o padrão. Se os sysmodules do pack não iniciarem com ele, pergunte no ${DISC}Discord do Vista</a>.`,
+    noE40With: `Não existe zip de 40 MB com Horizon-OC ou Tinfoil para este Atmosphère, então este dá aos sysmodules a quantidade do Atmosphère. Se eles não iniciarem com ele, use o zip de 40 MB simples da ${REL}versão</a>, ou pergunte no ${DISC}Discord do Vista</a>.`,
+    noHoc: "Não existe zip do Horizon-OC para este Atmosphère, então este deixa o seu hoc.kip como está: o Vista roda do mesmo jeito, com um pouco menos de memória.",
+    noTin: "Não existe zip do Tinfoil para este Atmosphère, então este é o padrão.",
+    skipKip: "Esta versão só tem zips do Horizon-OC: copie só o package3 e o mesosphere.bin, e deixe de fora kips/hoc.kip.",
+    otherPack: `Se o seu pack muda o kernel do Atmosphère, pergunte no ${DISC}Discord do Vista</a> antes de instalar.`,
+    cBackup: "Crie uma pasta chamada <code>xenosphere-backup</code> na raiz do cartão SD e copie para ela o seu <code>atmosphere/package3</code> atual, e também <code>atmosphere/mesosphere.bin</code> e <code>atmosphere/kips/hoc.kip</code> se você tiver. Nada é carregado dessa pasta.",
+    restore: "Para voltar: copie os arquivos de <code>xenosphere-backup</code> de volta para onde estavam, e apague <code>atmosphere/mesosphere.bin</code> se você não tinha um antes (o Fusée continuaria carregando o kernel do Xenosphere dele).",
+    cConnect: "Abra o cartão SD no PC: com um leitor de cartão ou com o modo USB do Hekate (<em>Tools › USB Tools › SD Card</em>). <strong>Não use o DBI</strong> nem outro app MTP: ele pode deixar o arquivo antigo no lugar sem dar erro.",
+    cCopy: "Abra o zip e copie a pasta <code>atmosphere</code> dele para a raiz do cartão SD, <strong>mesclando</strong> as pastas e substituindo os arquivos quando perguntar.",
+    cCopyNoKip: "Abra o zip e copie <code>atmosphere/package3</code> e <code>atmosphere/mesosphere.bin</code> para a pasta <code>atmosphere</code> do SD, substituindo os antigos. Deixe de fora <code>kips</code>.",
+    cHekate: hoc => `Em <code>bootloader/hekate_ipl.ini</code>, a entrada que você inicia tem <code>pkg3=atmosphere/package3</code> (ou <code>fss0=</code>), nenhuma linha <code>kernel=</code>${hoc ? " e <code>kip1=atmosphere/kips/hoc.kip</code>" : ""}. Se não, mude.`,
+    cHekateMaybe: hoc => `Se você inicia pelo Hekate: em <code>bootloader/hekate_ipl.ini</code>, a entrada que você inicia tem <code>pkg3=atmosphere/package3</code> (ou <code>fss0=</code>), nenhuma linha <code>kernel=</code>${hoc ? " e <code>kip1=atmosphere/kips/hoc.kip</code>" : ""}. O Fusée não precisa de nada.`,
+    cEject: "Ejete o cartão no PC, coloque de volta no Switch e inicie o Atmosphère como sempre.",
+    cCheck: a => `Confira: Configurações do console › Sistema continua mostrando <strong>AMS ${a}</strong>, e o Vista abre sem dizer que o Xenosphere está faltando.`,
+    cCheckUltra: "Confira: o Vista abre sem dizer que o Xenosphere está faltando.",
+    progress: (n, t) => `${n} de ${t} feitos`,
+    stepOf: (n, t) => `Pergunta ${n} de ${t}`, reviewStep: "Revisão", doneStep: "Seu arquivo", change: "Mudar",
+    rVersion: "Versão do Atmosphère", r_pack: "Atmosphère que você usa", r_nx: "Pack do Nexus", r_hoc: "Horizon-OC", r_tin: "Tinfoil", r_e40: "40 MB no emuMMC", r_mmc: "emuMMC ou sysMMC", r_boot: "Inicia com",
+    allDone: "Tudo pronto. Bom jogo!",
+    afterUpdate: "Depois de cada atualização do Atmosphère ou do seu pack, volte aqui: a atualização coloca o <code>package3</code> oficial de volta, e o Vista diz que o Xenosphere está faltando.",
+    nxThis: n => `<strong>Nexus ${n}</strong><small>O zip dele se chamava Nexus-${n}-…</small>`,
+    nxFor: (n, a) => `Nexus ${n} (Atmosphère ${a})`,
+    noNexus: (a, list) => `Não há Xenosphere para um pack do Nexus com o Atmosphère ${a}.` + (list ? ` Há um para ${list}: atualize o Nexus com ${NXREL}o instalador dele</a> e volte aqui.` : ""),
+    nxOther: n => `O zip do Xenosphere para o Nexus substitui um arquivo do Nexus ${n}, então ele só serve para o ${n}. Com um pack mais antigo, atualize o Nexus para o ${n} com ${NXREL}o instalador dele</a> (ele mantém sua biblioteca USB) e volte aqui. Com um mais novo, ainda não há zip para ele: acompanhe as ${REL}versões</a> ou pergunte no ${DISC}Discord do Vista</a>.`,
+    nxNoZip: n => `Ainda não há um zip do Xenosphere para esse pack do Nexus ${n}. Pergunte no ${DISC}Discord do Vista</a>.`,
+    whyNexus: n => `Para o Nexus ${n}: o suporte USB e o package3 próprio dele ficam como estão.`,
+    whyNexusHoc: h => `Com o loader do Horizon-OC ${h} (hoc.kip), a versão dos packs HOC do Nexus.`,
+    cBackupNexus: hoc => `Crie uma pasta chamada <code>xenosphere-backup</code> na raiz do cartão SD e copie para ela <code>atmosphere/kips/nexus-loader.kip</code>${hoc ? ", <code>atmosphere/kips/hoc.kip</code>" : ""} e <code>bootloader/hekate_ipl.ini</code>. Nada é carregado dessa pasta.`,
+    cCopyNexus: hoc => `Abra o zip e copie a pasta <code>atmosphere</code> dele para a raiz do cartão SD, <strong>mesclando</strong> as pastas e substituindo os arquivos quando perguntar. Ele substitui <code>nexus-loader.kip</code>${hoc ? " e <code>hoc.kip</code>" : ""} e adiciona <code>mesosphere.bin</code>${hoc ? "" : " e <code>xenosphere-loader.kip</code>"}. O <code>package3</code> do Nexus fica.`,
+    cHekateNexus: hoc => `Em <code>bootloader/hekate_ipl.ini</code>, encontre cada entrada com <code>kip1=atmosphere/kips/nexus-loader.kip</code> (emuMMC e sysMMC) e adicione embaixo da linha <code>pkg3=</code> dela: ${nxLines(hoc)}Deixe as outras linhas, e a entrada Stock, como estão.`,
+    cCheckNexus: a => `Confira: Configurações do console › Sistema continua mostrando <strong>AMS ${a}</strong>, um jogo do seu drive USB continua abrindo, e o Vista abre sem dizer que o Xenosphere está faltando.`,
+    afterUpdateNexus: n => `Este zip só serve para o Nexus ${n}. Antes de atualizar o Nexus, tire do hekate_ipl.ini as linhas que você adicionou (um Nexus com um Atmosphère mais novo não inicia com este kernel), e depois volte aqui para pegar o zip que serve para o novo.`,
+    restoreNexus: hoc => `Para voltar: copie os arquivos de <code>xenosphere-backup</code> de volta para onde estavam (o hekate_ipl.ini também), e apague <code>atmosphere/mesosphere.bin</code>${hoc ? "" : " e <code>atmosphere/kips/xenosphere-loader.kip</code>"}.`,
   },
 };
 
-const store = { get() { try { return localStorage.getItem("xenosphere-lang"); } catch (e) { return null; } },
-                set(v) { try { localStorage.setItem("xenosphere-lang", v); } catch (e) {} } };
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 function firstLang() {
   const asked = (new URLSearchParams(location.search).get("lang") || "").slice(0, 2).toLowerCase();
   if (LANGS[asked]) return asked;
-  const kept = store.get();
+  const kept = store.get("xenosphere-lang");
   if (kept && LANGS[kept]) return kept;
   for (const l of navigator.languages || [navigator.language || ""]) {
     const c = String(l).slice(0, 2).toLowerCase();
@@ -365,88 +665,344 @@ function firstLang() {
 let lang = firstLang();
 const m = (k, ...a) => { const v = (MSG[lang] && k in MSG[lang] ? MSG[lang] : MSG.en)[k]; return typeof v === "function" ? v(...a) : v; };
 
-// "1.12.2" is Atmosphère's version, "20.1.0" a firmware's (theirs start at 13),
-// "20.1.0|AMS 1.12.2|E" both.
+// The answers so far. The version line fills ams, fw and mmc; UltraNX's line
+// ("23.5.0|Ultra 3.1|RC1|E") fills ultra and the pack too.
+const st = { ams: "", fw: "", mmc: "", ultra: "", pack: "", nx: "", hoc: "", tin: "", e40: "", boot: "", checks: new Set() };
+
+// "1.12.2" is Atmosphère's version, "20.1.0" a firmware's (theirs start at 13).
 function parse(text) {
-  const t = text.trim(), out = { ams: "", fw: "" };
+  const t = text.trim(), out = { ams: "", fw: "", mmc: "", ultra: "" };
   const ams = t.match(/AMS\s*v?(\d+\.\d+\.\d+)/i);
+  const ultra = t.match(/Ultra\s*v?(\d+(?:\.\d+)*)/i);
   const first = t.match(/^v?(\d+\.\d+\.\d+)/);
+  const mmc = t.match(/\|\s*([ES])\s*$/i);
   if (ams) out.ams = ams[1];
+  if (ultra) {
+    out.ultra = ultra[1];
+    if (!out.ams && ULTRANX[ultra[1]]) out.ams = ULTRANX[ultra[1]];
+  }
   if (first && first[1] !== out.ams) {
     if (parts(first[1])[0] >= 2) out.fw = first[1];
     else if (!out.ams) out.ams = first[1];
   }
+  if (mmc) out.mmc = mmc[1].toUpperCase();
   return out;
 }
 
-function what(b) {
-  if (b.hoc && b.tinfoil) return [m("hocTinfoil", b.hoc), m("tinfoilWhy")];
-  if (b.hoc) return [m("hoc", b.hoc), m("hocWhy")];
-  if (b.tinfoil) return [m("tinfoil"), m("tinfoilWhy")];
-  return ["", m("standard")];
+const release = () => RELEASES.find(x => x.atmosphere === st.ams);
+const notice = msg => `<div class="card"><p class="notice" style="margin:0">${msg}</p></div>`;
+
+// Step 1: what was read from the line, and whether there is a Xenosphere for it.
+// Returns the release when the next steps can follow.
+function renderFound() {
+  const found = $("found");
+  for (const b of list.children) b.setAttribute("aria-pressed", st.ams && b.dataset.v === st.ams ? "true" : "false");
+  const chips = [];
+  if (st.fw) chips.push(m("fwChip", esc(st.fw)));
+  if (st.ultra) chips.push(m("ultraChip", esc(st.ultra)));
+  if (st.ams) chips.push(m("amsChip", esc(st.ams)));
+  if (st.mmc) chips.push(m(st.mmc === "E" ? "mmcE" : "mmcS"));
+  let html = chips.length ? `<div class="chips">${chips.map(c => `<span>${c}</span>`).join("")}</div>` : "";
+  const r = release();
+  if (st.ultra) html += `<p class="sub">${ULTRANX[st.ultra] ? m("ultraKnown", esc(st.ultra), esc(ULTRANX[st.ultra])) : m("ultraUnknown", esc(st.ultra))}</p>`;
+  if (!st.ams && st.fw) {
+    const fits = RELEASES.filter(x => x.firmware && cmp(st.fw, x.firmware) <= 0);
+    found.innerHTML = html + notice(fits.length ? m("fwOnly", esc(st.fw), esc(fits[fits.length - 1].atmosphere), esc(fits[0].atmosphere))
+                                                : m("noFw", esc(st.fw), esc(newest.atmosphere), esc(newest.firmware)));
+    return null;
+  }
+  if (!st.ams) { found.innerHTML = html; return null; }
+  if (!r) {
+    const msg = cmp(st.ams, newest.atmosphere) > 0 ? m("tooNew", esc(st.ams), esc(newest.atmosphere))
+              : cmp(st.ams, oldest.atmosphere) < 0 ? m("tooOld", esc(oldest.atmosphere), esc(newest.atmosphere), esc(newest.firmware))
+              : m("none", esc(st.ams));
+    found.innerHTML = html + notice(msg);
+    return null;
+  }
+  if (st.fw && r.firmware && cmp(st.fw, r.firmware) > 0) {
+    found.innerHTML = html + notice(m("over", esc(r.atmosphere), esc(r.firmware), esc(st.fw)));
+    return null;
+  }
+  found.innerHTML = html;
+  return r;
 }
 
-function card(r, note) {
-  const builds = r.builds.slice().sort((a, b) => (a.tinfoil - b.tinfoil) || ((a.hoc !== "") - (b.hoc !== "")));
-  const rows = builds.map((b, i) => {
-    const [title, why] = b.hoc || b.tinfoil ? what(b) : ["Xenosphere " + r.tag, m("standard")];
-    return `<a class="dl${i === 0 ? " main" : ""}" href="${esc(b.url)}"><span><span class="what">${esc(i === 0 ? m("download") + title : title)}</span><br><span class="why">${esc(why)}</span></span><span class="size">${mb(b.size)}</span></a>`;
-  }).join("");
-  const sums = builds.filter(b => b.sha256).map(b => `<div><code>${esc(b.file)}</code> SHA-256 <code>${esc(b.sha256)}</code></div>`).join("");
-  return `<div class="card">
+let parseMmcFromLine = false;
+const QUESTIONS = ["pack", "nx", "hoc", "tin", "e40", "mmc", "boot"];
+// The Nexus release a release's Nexus zips are for (the newest, if there are several).
+const nexusOf = r => (r && r.builds.filter(b => b.nexus).map(b => b.nexus).sort((a, b) => parseInt(b.slice(2)) - parseInt(a.slice(2)))[0]) || "";
+
+// The screens for these answers, in order: the version, the questions that
+// matter for this release and these answers, the review and the result.
+function flow(guess = false) {
+  const r = release(), f = ["version"];
+  if (!versionOk && !guess) return f;
+  f.push("pack");
+  // guess: for counting the questions before they are answered, the usual path (no UltraNX).
+  const pack = st.pack || (guess ? "official" : "");
+  if (pack === "nexus") {
+    // Nexus boots from Hekate, and its kernel already has the Tinfoil change: only its release and HOC matter.
+    const nx = nexusOf(r);
+    if (nx) {
+      f.push("nx");
+      if ((st.nx === "match" || (guess && !st.nx)) && r.builds.some(b => b.nexus === nx && b.hoc)) f.push("hoc");
+    }
+    f.push("review", "result");
+    return f;
+  }
+  if (pack && pack !== "ultra") {
+    if (!r || r.builds.some(b => b.hoc)) f.push("hoc");
+    f.push("tin");
+    // 40 MB on emuMMC: only where a -40mb zip exists, not on sysMMC, and not on
+    // firmware 23.0.0 and newer (Atmosphère 1.12.1+ gives 40 MB there itself).
+    const fw23 = st.fw && cmp(st.fw, "23.0.0") >= 0;
+    if (r && r.builds.some(b => b.emummc40 && !b.nexus) && !(parseMmcFromLine && st.mmc === "S") && !fw23) {
+      f.push("e40");
+      if (st.e40 === "yes" && !parseMmcFromLine) f.push("mmc");
+    }
+  }
+  if (pack === "ultra" && !parseMmcFromLine) f.push("mmc");
+  f.push("boot", "review", "result");
+  return f;
+}
+let versionOk = false;
+const firstUnanswered = f => f.find(x => QUESTIONS.includes(x) && !st[x]);
+
+// The zip for these answers, why, and what to say when the exact one does not exist.
+function pick(r) {
+  if (st.pack === "nexus") return pickNexus(r);
+  const ultra = st.pack === "ultra";
+  const e40 = st.mmc === "E" && (ultra || (st.e40 === "yes" && !(st.fw && cmp(st.fw, "23.0.0") >= 0)));
+  const want = { hoc: !ultra && st.hoc === "yes", tin: !ultra && st.tin === "yes", e40 };
+  const match = w => b => !b.nexus && (!!b.hoc) === w.hoc && !!b.tinfoil === w.tin && !!b.emummc40 === w.e40;
+  const notes = [];
+  let w = { ...want }, b = r.builds.find(match(w)), skipKip = false;
+  if (!b && w.e40) {
+    // A 40 MB zip that lacks the other choices (Horizon-OC, Tinfoil) says so; none at all says that.
+    const some40 = r.builds.some(x => x.emummc40 && !x.nexus);
+    w = { ...w, e40: false }; b = r.builds.find(match(w)); if (b) notes.push(m(some40 ? "noE40With" : "noE40"));
+  }
+  if (!b && w.tin) { w = { ...w, tin: false }; b = r.builds.find(match(w)); if (b) notes.push(m("noTin")); }
+  if (!b && w.hoc) { w = { ...w, hoc: false }; b = r.builds.find(match(w)); if (b) notes.push(m("noHoc")); }
+  if (!b && !w.hoc) {
+    // Only Horizon-OC zips: their package3 and mesosphere.bin are the standard ones.
+    b = r.builds.find(x => !x.nexus && x.hoc && !!x.tinfoil === w.tin && !x.emummc40) || r.builds.find(x => !x.nexus && x.hoc && !x.emummc40);
+    if (b) { skipKip = true; notes.push(m("skipKip")); }
+  }
+  if (!b) b = r.builds.find(x => !x.nexus);
+  const why = [];
+  if ((!b.hoc || skipKip) && !b.tinfoil && !b.emummc40) why.push(m("whyStandard"));
+  if (b.hoc && !skipKip) why.push(m("whyHoc", esc(b.hoc)));
+  if (b.tinfoil) why.push(m("whyTin"));
+  if (b.emummc40) why.push(m("whyE40"));
+  if (ultra) why.push(m("whyUltraKip"));
+  if (ultra && st.mmc === "S") why.push(m("whyUltraS"));
+  if (!ultra && st.e40 === "yes" && st.mmc === "S") why.push(m("e40S"));
+  if (st.pack === "other") notes.push(m("otherPack"));
+  return { b, why, notes, skipKip, hocKip: !!b.hoc && !skipKip };
+}
+
+// Nexus: a zip made for the user's Nexus release, or what to do instead.
+function pickNexus(r) {
+  const nx = nexusOf(r);
+  if (!nx) {
+    const made = RELEASES.filter(x => nexusOf(x)).map(x => m("nxFor", esc(nexusOf(x)), esc(x.atmosphere)));
+    return { b: null, notes: [m("noNexus", esc(r.atmosphere), made.join(", "))] };
+  }
+  if (st.nx !== "match") return { b: null, notes: [m("nxOther", esc(nx))] };
+  const hoc = st.hoc === "yes";
+  const b = r.builds.find(x => x.nexus === nx && !!x.hoc === hoc);
+  if (!b) return { b: null, notes: [m("nxNoZip", esc(nx))] };
+  const why = [m("whyNexus", esc(nx))];
+  if (b.hoc) why.push(m("whyNexusHoc", esc(b.hoc)));
+  return { b, why, notes: [], nexus: nx, hocKip: !!b.hoc };
+}
+
+function renderResult(r, p) {
+  const b = p.b;
+  if (!b) {
+    $("result").innerHTML = p.notes.map(notice).join("");
+    return;
+  }
+  $("result").innerHTML = `<div class="card">
     <div class="title">${m("cardTitle", esc(r.atmosphere))}</div>
     <div class="meta">${m("meta", esc(r.firmware || "?"))}${r.prerelease ? m("pre") : ""}</div>
-    ${note ? `<p class="notice">${note}</p>` : ""}
-    <div class="downloads">${rows}</div>
+    <div class="downloads"><a class="dl main" href="${esc(b.url)}"><span><span class="what">${esc(m("download", b.file))}</span></span><span class="size">${mb(b.size)}</span></a></div>
+    <ul class="why">${p.why.map(x => `<li>${x}</li>`).join("")}</ul>
+    ${p.notes.map(x => `<p class="notice">${x}</p>`).join("")}
     <div class="note">${m("files")} <a href="${esc(r.page)}">${esc(r.page.replace("https://", ""))}</a></div>
-    ${sums ? `<div class="note">${sums}</div>` : ""}
+    ${b.sha256 ? `<div class="note"><code>${esc(b.file)}</code> SHA-256 <code>${esc(b.sha256)}</code></div>` : ""}
   </div>`;
 }
 
-const notice = msg => `<div class="card"><p class="notice" style="margin:0">${msg}</p></div>`;
+function renderChecklist(r, p) {
+  $("install").hidden = !p.b;
+  if (!p.b) { checklistIds = []; return; }
+  if (p.nexus) return renderNexusChecklist(r, p);
+  const items = [["connect", m("cConnect")], ["backup", m("cBackup")], p.skipKip ? ["copy", m("cCopyNoKip")] : ["copy", m("cCopy")]];
+  if (st.boot === "hekate") items.push(["hekate", m("cHekate", p.hocKip)]);
+  if (st.boot === "unsure") items.push(["hekate", m("cHekateMaybe", p.hocKip)]);
+  items.push(["eject", m("cEject")]);
+  items.push(["check", st.pack === "ultra" ? m("cCheckUltra") : m("cCheck", esc(r.atmosphere))]);
+  $("checklist").innerHTML = items.map(([id, text], i) =>
+    `<li><label><input type="checkbox" data-c="${id}"${st.checks.has(id) ? " checked" : ""}><span><b>${i + 1}.</b> ${text}</span></label></li>`).join("");
+  checklistIds = items.map(([id]) => id);
+  renderProgress();
+  $("afterUpdate").innerHTML = m("afterUpdate");
+  $("restore").innerHTML = m("restore");
+}
 
-function show(q) {
-  for (const b of list.children) b.setAttribute("aria-pressed", q.ams && b.dataset.v === q.ams ? "true" : "false");
-  if (!q.ams && !q.fw) { result.innerHTML = ""; return; }
-  if (q.ams) {
-    const r = RELEASES.find(x => x.atmosphere === q.ams);
-    if (!r) {
-      let msg;
-      if (cmp(q.ams, newest.atmosphere) > 0)
-        msg = m("tooNew", esc(q.ams), esc(newest.atmosphere));
-      else if (cmp(q.ams, oldest.atmosphere) < 0)
-        msg = m("tooOld", esc(oldest.atmosphere), esc(newest.atmosphere), esc(newest.firmware));
-      else
-        msg = m("none", esc(q.ams));
-      result.innerHTML = notice(msg);
-      return;
-    }
-    const over = q.fw && r.firmware && cmp(q.fw, r.firmware) > 0 ? m("over", esc(r.atmosphere), esc(r.firmware), esc(q.fw)) : "";
-    result.innerHTML = card(r, over);
-    return;
+function renderNexusChecklist(r, p) {
+  const items = [["connect", m("cConnect")], ["backup", m("cBackupNexus", p.hocKip)], ["copy", m("cCopyNexus", p.hocKip)],
+                 ["hekate", m("cHekateNexus", p.hocKip)], ["eject", m("cEject")], ["check", m("cCheckNexus", esc(r.atmosphere))]];
+  $("checklist").innerHTML = items.map(([id, text], i) =>
+    `<li><label><input type="checkbox" data-c="${id}"${st.checks.has(id) ? " checked" : ""}><span><b>${i + 1}.</b> ${text}</span></label></li>`).join("");
+  checklistIds = items.map(([id]) => id);
+  renderProgress();
+  $("afterUpdate").innerHTML = m("afterUpdateNexus", esc(p.nexus));
+  $("restore").innerHTML = m("restoreNexus", p.hocKip);
+}
+
+let checklistIds = [];
+function renderProgress() {
+  const done = checklistIds.filter(id => st.checks.has(id)).length;
+  $("progress").innerHTML = done === checklistIds.length ? `<span class="ok">${m("allDone")}</span>` : m("progress", done, checklistIds.length);
+}
+
+// The screen shown, and whether a question was opened from the review (then
+// answering it goes back there).
+let screen = "version", editing = false, depth = 0;
+
+function go(to, push = true) {
+  screen = to;
+  if (push) { try { history.pushState({ screen: to, depth: ++depth }, "", "#" + to); } catch (e) {} }
+  render();
+  const w = $("wizard");
+  if (w.getBoundingClientRect().top < 0) w.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function next() {
+  const f = flow();
+  const open = firstUnanswered(f);
+  if (editing) {
+    if (!open) { editing = false; return go("review"); }
+    return go(open);
   }
-  // Only the firmware: the releases whose Atmosphère supports it, the newest first.
-  const fits = RELEASES.filter(r => r.firmware && cmp(q.fw, r.firmware) <= 0);
-  if (!fits.length) {
-    result.innerHTML = notice(m("noFw", esc(q.fw), esc(newest.atmosphere), esc(newest.firmware)));
-    return;
+  const i = f.indexOf(screen);
+  go(f[Math.min(i + 1, f.length - 1)]);
+}
+
+// The screen before, as the browser's back button goes (after a "Change", that is the review).
+function back() {
+  if (depth > 0) { history.back(); return; }
+  const f = flow(), i = f.indexOf(screen);
+  if (i > 0) go(f[i - 1]);
+}
+
+function renderReview(r) {
+  const rows = [[m("rVersion"), [`Atmosphère ${esc(r.atmosphere)}`, st.fw && m("fwChip", esc(st.fw)), st.mmc && m(st.mmc === "E" ? "mmcE" : "mmcS"),
+                 st.ultra && m("ultraChip", esc(st.ultra))].filter(Boolean).join(" · "), "version"]];
+  for (const q of flow().filter(x => QUESTIONS.includes(x))) {
+    const chosen = document.querySelector(`.q[data-q="${q}"] button[aria-pressed="true"] strong`);
+    rows.push([m("r_" + q), chosen ? chosen.innerHTML : "", q]);
   }
-  const range = fits.length > 1 ? m("range", esc(fits[fits.length - 1].atmosphere), esc(fits[0].atmosphere), esc(q.fw)) : m("one", esc(fits[0].atmosphere), esc(q.fw));
-  result.innerHTML = card(fits[0], `${range} ${m("take", esc(fits[0].atmosphere))}`);
+  $("review").innerHTML = rows.map(([label, value, to]) =>
+    `<div><dt>${label}</dt><dd><span>${value}</span><button type="button" class="linkish" data-go="${to}">${m("change")}</button></dd></div>`).join("");
+}
+
+function render() {
+  const r = renderFound();
+  versionOk = !!r;
+  $("continue").disabled = !versionOk;
+  const f = flow();
+  // A screen that cannot be shown yet (a link, or the browser's back and forward) goes to the first one that can.
+  if (!f.includes(screen)) screen = versionOk ? (firstUnanswered(f) || "review") : "version";
+  if ((screen === "review" || screen === "result") && firstUnanswered(f)) screen = firstUnanswered(f);
+  for (const el of document.querySelectorAll(".screen")) el.classList.toggle("active", el.dataset.s === screen);
+  for (const el of document.querySelectorAll(".q"))
+    for (const b of el.querySelectorAll("button")) b.setAttribute("aria-pressed", st[el.dataset.q] === b.dataset.v ? "true" : "false");
+  // Where we are: the version and the questions count, the review and the result do not.
+  const steps = flow(true).filter(x => x === "version" || QUESTIONS.includes(x));
+  const at = steps.indexOf(screen);
+  $("stepLabel").textContent = at >= 0 ? m("stepOf", at + 1, steps.length) : screen === "review" ? m("reviewStep") : m("doneStep");
+  $("bar").style.width = (at >= 0 ? (at / steps.length) * 100 : screen === "review" ? 92 : 100) + "%";
+  $("back").hidden = screen === "version";
+  if (!versionOk) return;
+  if (nexusOf(r)) $("nxThis").innerHTML = m("nxThis", esc(nexusOf(r)));
+  if (screen === "review") renderReview(r);
+  if (screen === "result") {
+    const p = pick(r);
+    renderResult(r, p);
+    renderChecklist(r, p);
+  }
 }
 
 for (const r of RELEASES) {
   const b = document.createElement("button");
   b.type = "button"; b.dataset.v = r.atmosphere;
-  b.innerHTML = `${esc(r.atmosphere)}<small>fw ≤ ${esc(r.firmware)}</small>`;
-  b.addEventListener("click", () => { input.value = r.atmosphere; show({ ams: r.atmosphere, fw: "" }); });
+  b.innerHTML = `${esc(r.atmosphere)}<small>fw \u2264 ${esc(r.firmware)}</small>`;
+  b.addEventListener("click", () => {
+    st.ams = r.atmosphere; st.ultra = "";
+    if (st.fw && r.firmware && cmp(st.fw, r.firmware) > 0) st.fw = "";
+    input.value = "";
+    render();
+    if (versionOk) next();
+  });
   list.appendChild(b);
 }
+for (const el of document.querySelectorAll(".q")) {
+  for (const b of el.querySelectorAll("button")) {
+    b.addEventListener("click", () => {
+      st[el.dataset.q] = b.dataset.v;
+      if (el.dataset.q === "pack" && b.dataset.v !== "ultra") st.ultra = "";
+      render();
+      setTimeout(next, 160); // the choice shows as picked, then the next screen
+    });
+  }
+}
+$("continue").addEventListener("click", () => { if (versionOk) next(); });
+input.addEventListener("keydown", e => { if (e.key === "Enter" && versionOk) next(); });
+$("back").addEventListener("click", back);
+$("getFile").addEventListener("click", () => go("result"));
+$("review").addEventListener("click", e => {
+  const to = e.target.dataset && e.target.dataset.go;
+  if (!to) return;
+  editing = to !== "version";
+  go(to);
+});
+$("startOver").addEventListener("click", () => {
+  Object.assign(st, { ams: "", fw: "", mmc: "", ultra: "", pack: "", nx: "", hoc: "", tin: "", e40: "", boot: "" });
+  st.checks.clear();
+  parseMmcFromLine = false; editing = false; input.value = "";
+  go("version");
+});
+window.addEventListener("popstate", e => {
+  screen = (e.state && e.state.screen) || "version";
+  depth = (e.state && e.state.depth) || 0;
+  editing = false;
+  render();
+});
+$("checklist").addEventListener("change", e => {
+  const id = e.target.dataset && e.target.dataset.c;
+  if (!id) return;
+  if (e.target.checked) st.checks.add(id); else st.checks.delete(id);
+  renderProgress(); // the list itself stays, so focus stays on the box
+});
+function fromLine(text) {
+  const q = parse(text);
+  st.ams = q.ams; st.fw = q.fw; st.ultra = q.ultra;
+  // E or S read from an earlier line goes with it; an answer to the question stays.
+  if (q.mmc) st.mmc = q.mmc; else if (parseMmcFromLine) st.mmc = "";
+  parseMmcFromLine = !!q.mmc;
+  if (q.ultra) st.pack = "ultra";
+  render();
+}
+input.addEventListener("input", () => fromLine(input.value));
 
 // Puts the page in a language: the data-t elements (English kept from the
-// HTML), the input's hint, the version buttons' titles and the result.
+// HTML), the input's hint, the version buttons' titles and the steps.
 const english = new Map();
-const langs = document.getElementById("langs");
+const langs = $("langs");
 function setLang(code, remember) {
   lang = LANGS[code] ? code : "en";
   document.documentElement.lang = LANGS[lang][1];
@@ -463,14 +1019,14 @@ function setLang(code, remember) {
   }
   for (const b of langs.children) b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false");
   if (remember) {
-    store.set(lang);
+    store.set("xenosphere-lang", lang);
     try {
       const url = new URL(location.href);
       if (lang === "en") url.searchParams.delete("lang"); else url.searchParams.set("lang", lang);
       history.replaceState(null, "", url);
     } catch (e) {}
   }
-  show(parse(input.value));
+  render();
 }
 for (const [code, [name, tag]] of Object.entries(LANGS)) {
   const b = document.createElement("button");
@@ -479,9 +1035,9 @@ for (const [code, [name, tag]] of Object.entries(LANGS)) {
   langs.appendChild(b);
 }
 
-input.addEventListener("input", () => show(parse(input.value)));
-const query = new URLSearchParams(location.search), fromUrl = query.get("ams") || query.get("fw");
-if (fromUrl) input.value = fromUrl;
+const query = new URLSearchParams(location.search), fromUrl = query.get("line") || query.get("ams") || query.get("fw");
+if (fromUrl) { input.value = fromUrl; const q = parse(fromUrl); st.ams = q.ams; st.fw = q.fw; st.ultra = q.ultra; parseMmcFromLine = !!q.mmc; if (q.mmc) st.mmc = q.mmc; if (q.ultra) st.pack = "ultra"; }
+try { history.replaceState({ screen: "version", depth: 0 }, "", location.pathname + location.search); } catch (e) {}
 setLang(lang, false);
 </script>
 </body>
@@ -498,8 +1054,12 @@ def readme_table(data):
         kinds = []
         for b in r["builds"]:
             k = ("Horizon-OC " + b["hoc"]) if b["hoc"] else "standard"
+            if b["emummc40"]:
+                k += " + 40 MB"
             if b["tinfoil"]:
                 k += " + Tinfoil"
+            if b["nexus"]:
+                k = f"Nexus {b['nexus']} ({'Horizon-OC ' + b['hoc'] if b['hoc'] else 'No-HOC'})"
             kinds.append(k)
         rows.append(f"| [{r['atmosphere']}]({r['page']}) | up to {r['firmware']} | {', '.join(kinds)} |")
     return "\n".join(rows)
@@ -519,20 +1079,21 @@ def update_readme(data):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--releases")
+    ap.add_argument("--out", help="write the page here instead of docs/ (a preview: the README is left alone)")
     args = ap.parse_args()
     data = site_data(releases(args.releases))
     import datetime
     page = (PAGE.replace("__MARK__", site_mark()).replace("__REPO__", REPO)
             .replace("__DATE__", datetime.date.today().isoformat())
             .replace("__DATA__", json.dumps(data, indent=1)))
-    docs = os.path.join(ROOT, "docs")
+    docs = os.path.abspath(args.out) if args.out else os.path.join(ROOT, "docs")
     os.makedirs(docs, exist_ok=True)
     with open(os.path.join(docs, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
     shutil.copyfile(os.path.join(ROOT, "assets", "icon-256.png"), os.path.join(docs, "icon.png"))
     shutil.copyfile(os.path.join(ROOT, "assets", "banner.png"), os.path.join(docs, "banner.png"))
     print(f"docs/index.html: {len(data)} releases, {sum(len(r['builds']) for r in data)} downloads"
-          + ("; README's table updated" if update_readme(data) else ""))
+          + ("; README's table updated" if not args.out and update_readme(data) else ""))
 
 
 if __name__ == "__main__":

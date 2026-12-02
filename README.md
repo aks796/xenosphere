@@ -42,11 +42,11 @@ firmware up to the one in the table):
 <!-- releases: tools/make_site.py -->
 | Atmosphère | Firmware | Zips |
 | --- | --- | --- |
-| [1.12.2](https://github.com/aks796/xenosphere/releases/tag/1.12.2) | up to 23.5.0 | standard, Horizon-OC 2.6.1, standard + Tinfoil, Horizon-OC 2.6.1 + Tinfoil |
-| [1.12.1](https://github.com/aks796/xenosphere/releases/tag/1.12.1) | up to 23.0.0 | Horizon-OC 2.6.0-rel, Horizon-OC 2.6.0-rel + Tinfoil |
+| [1.12.2](https://github.com/aks796/xenosphere/releases/tag/1.12.2) | up to 23.5.0 | standard, Horizon-OC 2.6.1, standard + 40 MB, Horizon-OC 2.6.1 + 40 MB, standard + Tinfoil, Horizon-OC 2.6.1 + Tinfoil, Nexus NX3 (No-HOC), Nexus NX3 (Horizon-OC 2.6.1) |
+| [1.12.1](https://github.com/aks796/xenosphere/releases/tag/1.12.1) | up to 23.0.0 | standard, Horizon-OC 2.6.0-rel, standard + Tinfoil, Horizon-OC 2.6.0-rel + Tinfoil |
 | [1.12.0](https://github.com/aks796/xenosphere/releases/tag/1.12.0) | up to 23.0.0 | standard, standard + Tinfoil |
-| [1.11.2](https://github.com/aks796/xenosphere/releases/tag/1.11.2) | up to 22.5.0 | Horizon-OC 2.5.1, Horizon-OC 2.5.1 + Tinfoil |
-| [1.11.1](https://github.com/aks796/xenosphere/releases/tag/1.11.1) | up to 22.1.0 | Horizon-OC 2.4.1, Horizon-OC 2.4.1 + Tinfoil |
+| [1.11.2](https://github.com/aks796/xenosphere/releases/tag/1.11.2) | up to 22.5.0 | standard, Horizon-OC 2.5.1, standard + 40 MB, standard + Tinfoil, Horizon-OC 2.5.1 + Tinfoil |
+| [1.11.1](https://github.com/aks796/xenosphere/releases/tag/1.11.1) | up to 22.1.0 | standard, Horizon-OC 2.4.1, standard + Tinfoil, Horizon-OC 2.4.1 + Tinfoil |
 | [1.11.0](https://github.com/aks796/xenosphere/releases/tag/1.11.0) | up to 22.0.0 | standard, Horizon-OC 1.2.0, Horizon-OC 1.2.0 + Tinfoil |
 | [1.10.2](https://github.com/aks796/xenosphere/releases/tag/1.10.2) | up to 21.2.0 | standard, Horizon-OC 1.1.0, Horizon-OC 1.1.0 + Tinfoil |
 | [1.10.1](https://github.com/aks796/xenosphere/releases/tag/1.10.1) | up to 21.1.0 | standard, standard + Tinfoil |
@@ -58,13 +58,15 @@ firmware up to the one in the table):
 | [1.9.1](https://github.com/aks796/xenosphere/releases/tag/1.9.1) | up to 20.1.0 | standard |
 <!-- /releases -->
 
-Each release has up to three zips (not every release has all three):
+Each release has some of these zips:
 
 | Zip | For |
 | --- | --- |
 | `xenosphere-<version>.zip` | Everyone. Vista needs only this one. |
-| `xenosphere-<version>-hoc-<tag>.zip` | Only if you overclock with Horizon-OC: adds its loader (`atmosphere/kips/hoc.kip`), which starts with Horizon-OC's default settings. Known issue: 1.12.2's doesn't boot on at least one Erista (V1) Switch on firmware 23.5.0; take the standard zip there. |
+| `xenosphere-<version>-hoc-<tag>.zip` | Only if you overclock with Horizon-OC: adds its loader (`atmosphere/kips/hoc.kip`), built from the code of the Horizon-OC release in its name, which starts with Horizon-OC's default settings. The 2.5.1 and 2.6.1 ones from before December 1, 2026 came from Horizon-OC's development code, so hoc-clk would not apply your settings to them: install them again. |
 | `…-tinfoil.zip` | Only if you use Tinfoil (see [Tinfoil](#tinfoil)). |
+| `xenosphere-<version>-40mb.zip` | Only on a pack such as UltraNX whose own kernel gives sysmodules 40 MB on emuMMC: the standard zip plus that 40 MB on emuMMC on every firmware, so the pack's sysmodules still start (see [40 MB on emuMMC](#40-mb-on-emummc)). |
+| `xenosphere-<version>-nexus-<release>[-hoc-<tag>].zip` | Only on that release of Nexus USB HATS, which has its own Atmosphère: installed beside it, not over it (see [Nexus USB HATS](#nexus-usb-hats)). |
 
 ## Installing
 
@@ -73,8 +75,12 @@ Each release has up to three zips (not every release has all three):
    Don't use DBI or another MTP app for this: an MTP copy can leave the old
    file in place without an error, and then the official `package3` is still
    the one that boots.
-2. Copy the zip's `atmosphere` folder onto the SD card, merging it with the one
-   there. Keep a copy of your old `package3`, `mesosphere.bin` and `kips`.
+2. Back up: make a folder `xenosphere-backup` at the root of the SD card and copy
+   your `atmosphere/package3` into it, with `atmosphere/mesosphere.bin` and
+   `atmosphere/kips/hoc.kip` if you have them (nothing loads from that folder).
+   Then copy the zip's `atmosphere` folder onto the SD card, merging it with the
+   one there. To go back, copy them back, and delete `atmosphere/mesosphere.bin`
+   if you had none before: Fusée would still load Xenosphere's kernel from it.
 3. Eject the card on the PC, then restart the Switch.
 
 - **Hekate:** the boot entry keeps `fss0=atmosphere/package3` (or `pkg3=`), has
@@ -90,6 +96,8 @@ Each release has up to three zips (not every release has all three):
   its version over the pack, and again after updating the pack. Take the
   standard or Horizon-OC zip: the Tinfoil one is only for a Tinfoil-patched
   Atmosphère.
+- **Nexus USB HATS** has its own Atmosphère: take its `-nexus-` zip and follow
+  [Nexus USB HATS](#nexus-usb-hats) instead.
 - To check that Vista's layout is active, the first line of Vista's
   `vita3k.log` reads `Heap: region 0x18000000 (+1664 MiB)`.
 
@@ -100,16 +108,30 @@ Each release has up to three zips (not every release has all three):
 | Vita layout: the guest window 0x80000000-0xBFFFFFFF free, a 1664 MiB heap, physical memory in the alias region, code not slid | 32-bit programs whose NPDM name starts with `vita32` (Vista) | all |
 | 3DS layout: code at 0x40000000, 0x00100000-0x3FFFFFFF free for 3DS memory | 32-bit programs named `ctr32*` (the 3DS port) | all |
 | Big 32-bit heap: Vista's layout without a guest window, so the heap runs 0x18000000-0xC0000000 (2688 MiB) | 32-bit programs named `big32*` (android32 ports built with `PORT_BIG_HEAP=1`) | all |
-| Autorun's low window (its `low-window.patch`, without its higher thread limit from 1.12.2 on, see below) | Autorun's 39-bit program 0548EABB35576000 | 1.12.x |
+| Autorun's low window (its `low-window.patch`, without its higher thread limit, see below) | Autorun's 39-bit program 0548EABB35576000 | 1.12.x |
+| 40 MB of extra system memory on emuMMC on every firmware | the whole console, on emuMMC only | `-40mb` zips |
 
 Autorun's patch is written for 1.12.1 and Autorun supports only 1.12.x, so the
 older releases leave it out. It also raises the kernel's thread limit for the
 whole console, which takes memory the system needs: on firmware 21.x-22.x, with
-several sysmodules, Atmosphère then stops at boot (error 2001-0132 in `am`).
-1.12.2 leaves that part out; 1.12.0 and 1.12.1 still have it.
+several sysmodules, Atmosphère then stops at boot (error 2001-0132 in `am` or
+`hid`). Xenosphere leaves that part out (in all 1.12.x releases since December
+1, 2026).
 
-Memory for custom sysmodules is as on the official release: 40 MB on firmware
-23.0.0 and newer (Atmosphère 1.12.1's browser changes), 7 MB on 21.x-22.x.
+Memory for custom sysmodules is as on the official release of each version (for
+example, Atmosphère 1.12.1 and 1.12.2 give them 40 MB on firmware 23.0.0 and
+newer and 7 MB on 21.x-22.x): no Xenosphere change touches it.
+
+### 40 MB on emuMMC
+
+Official Atmosphère gives sysmodules 40 MB of extra system memory on firmware
+23.0.0 and newer (1.12.1 and later), but only 14 MB on 20.x and 7 MB on
+21.x-22.x, so that the web browser applet has room. Some packs (UltraNX,
+Memory Kit's "stripped" kernel) give 40 MB on emuMMC on every firmware, and
+their sysmodules may need it: with the official amount the console can stop at
+boot. The `-40mb` zips do the same as those kernels (`tools/emummc40.py`): on
+emuMMC, 40 MB on every firmware, and the web browser no longer runs there.
+sysMMC is unchanged.
 
 ### Tinfoil
 
@@ -131,6 +153,38 @@ Horizon-OC's first release is from January 2026, so 1.9.1-1.10.1 have none,
 and it skipped 1.12.0. sys-clk needs no change and works with every build, up
 to the stock clock limits.
 
+### Nexus USB HATS
+
+[Nexus USB HATS](https://github.com/TR4UNEXUS/Nexus-USB-HATS) ships its own
+build of Atmosphère 1.12.2. Its `package3` carries its USB support (its own
+content manager, service manager and USB service), so a Xenosphere `package3`
+would take that away. Nexus also starts games and homebrew through a second
+Loader of its own, `nexus-loader.kip`, and that is the one Vista goes through.
+
+The `-nexus-<release>` zips go beside Nexus's own files instead, through Hekate
+(Nexus boots only from Hekate):
+
+- `atmosphere/mesosphere.bin`: Xenosphere's Tinfoil kernel (Nexus's kernel is
+  the official one with the same Tinfoil change), loaded by a
+  `kernel=atmosphere/mesosphere.bin` line.
+- `atmosphere/kips/nexus-loader.kip`: Nexus's own Loader, rebuilt from
+  [its source](https://github.com/TR4UNEXUS/Nexus-Atmosphere) with Xenosphere's
+  Loader change. `tools/nexus_loader.py` first rebuilds the unchanged source and
+  checks that it gives that Nexus release's own `nexus-loader.kip` (byte for
+  byte, apart from the GNU build ID), so the change goes only into the code the
+  release runs. Each zip fits the one Nexus release in its name.
+- The Loader for the system's own programs: `atmosphere/kips/xenosphere-loader.kip`
+  for the Standard No-HOC pack (a new `kip1=` line; Nexus's own is the official
+  Loader), or `atmosphere/kips/hoc.kip` for the HOC packs, which already load it
+  (Horizon-OC 2.6.1, as in those packs).
+
+In each Hekate entry with `kip1=atmosphere/kips/nexus-loader.kip` (the CFW
+emuMMC and sysMMC ones), add `kernel=atmosphere/mesosphere.bin` and, for the
+No-HOC pack, `kip1=atmosphere/kips/xenosphere-loader.kip`, and keep its other
+lines. `atmosphere/xenosphere.txt` in the zip lists them. Before updating Nexus,
+take those lines out again: a Nexus on a newer Atmosphère would not start with
+this kernel, and the update puts Nexus's own `nexus-loader.kip` back anyway.
+
 ## Building
 
 Needs git, Python 3 and Docker with a devkitA64 image (`DEVKITA64_IMAGE`; a
@@ -140,6 +194,7 @@ native arm64 one when there is one).
 ./build.py 1.12.2                 # Atmosphère 1.12.2, stock Loader
 ./build.py 1.12.2 --hoc 2.6.1     # with Horizon-OC 2.6.1's loader as hoc.kip
 ./build.py 1.12.2 --tinfoil       # with the Tinfoil change
+./build.py 1.12.2 --emummc40      # 40 MB for sysmodules on emuMMC (the -40mb zip)
 ```
 
 The result is in `out/<version>[-hoc-<tag>]/SD_CARD`, with `SHA256SUMS` and
@@ -148,6 +203,12 @@ the day the release was tagged) and Horizon-OC into `work/`, and downloads the
 official release zip. A build takes about 7 minutes and 2 GB, removed afterwards
 unless `--keep`; `BUILD_JOBS` sets the parallel compiles (default 4).
 
+- Horizon-OC's 2.5.1 and 2.6.1 tags point at its 3.0.0 development code; the
+  builder takes those releases' loader from the commits they were built from
+  (`HOC_RELEASE_COMMITS` in `build.py`) and stops if a kip would come out with
+  another release's version, which its hoc-clk would not write settings to.
+- A tree left in `work/` is used again only if its commits are the series'
+  patches as they are now (patch ids).
 - libnx from before February 2026 (Atmosphère 1.9.x-1.10.x) does not compile
   with devkitA64 r29.1 or newer; the builder applies libnx's own fix (a70e0f01,
   7644c9b2) and `BUILD.txt` says so.
@@ -156,6 +217,18 @@ unless `--keep`; `BUILD_JOBS` sets the parallel compiles (default 4).
   same image.
 - On a Mac, Docker Desktop's VM keeps deleted files open; after each build the
   builder drops the VM's file cache so the space comes back.
+
+The Nexus USB HATS zips are made from a release's Tinfoil zips and Nexus's own
+source (the commit its release was built from, and that release's
+`nexus-loader.kip` to check the rebuild against):
+
+```sh
+tools/nexus_loader.py 1.12.2 --commit 22da957 --name NX3 \
+    --release-kip <Nexus NX3 pack>/atmosphere/kips/nexus-loader.kip
+cd out/release
+../../tools/make_nexus.py 1.12.2 --nexus NX3 --nexus-loader ../../work/nexus-out/nexus-loader-NX3.kip
+../../tools/make_nexus.py 1.12.2 --nexus NX3 --nexus-loader ../../work/nexus-out/nexus-loader-NX3.kip --hoc 2.6.1
+```
 
 ### A new Atmosphère release
 
@@ -188,7 +261,10 @@ is useful to you, you can support it on [Ko-fi](https://ko-fi.com/aks796).
   contributors): everything else in it.
 - [Autorun](https://github.com/autorunhq/autorun): the low window patch.
 - [Horizon-OC](https://github.com/Horizon-OC/Horizon-OC): its loader.
+- [Nexus USB HATS](https://github.com/TR4UNEXUS/Nexus-Atmosphere) (TR4UNEXUS):
+  its `nexus_loader`, in the Nexus zips.
 - [libnx](https://github.com/switchbrew/libnx) (switchbrew).
 
-Atmosphère and Horizon-OC are under the GPL-2.0, and so are these patches.
+Atmosphère, Horizon-OC and Nexus's Atmosphère are under the GPL-2.0, and so are
+these patches.
 libnx is under the ISC licence.
