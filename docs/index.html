@@ -57,6 +57,7 @@ input[type=text]:focus { border-color: #5d626d; box-shadow: 0 0 0 3px rgba(216,2
 }
 .versions button:hover { color: var(--text); border-color: #4a4e57; }
 .versions button[aria-pressed="true"] { color: #0b0c0e; background: var(--accent); border-color: var(--accent); }
+.versions button:disabled { opacity: .3; cursor: not-allowed; }
 .versions button small { display: block; margin-top: 4px; font-size: 11px; color: var(--dim); }
 .versions button[aria-pressed="true"] small { color: #3b3e45; }
 #result { margin-top: 20px; }
@@ -1148,7 +1149,12 @@ const notice = msg => `<div class="card"><p class="notice" style="margin:0">${ms
 // Returns the release when the next steps can follow.
 function renderFound() {
   const found = $("found");
-  for (const b of list.children) b.setAttribute("aria-pressed", st.ams && b.dataset.v === st.ams ? "true" : "false");
+  for (const b of list.children) {
+    b.setAttribute("aria-pressed", st.ams && b.dataset.v === st.ams ? "true" : "false");
+    // With a firmware typed in, the Atmosphères that don't run it are dimmed and can't be picked.
+    const x = RELEASES.find(rel => rel.atmosphere === b.dataset.v);
+    b.disabled = !!(st.fw && x && x.firmware && cmp(st.fw, x.firmware) > 0);
+  }
   const chips = [];
   if (st.fw) chips.push(m("fwChip", esc(st.fw)));
   if (st.ultra) chips.push(m("ultraChip", esc(st.ultra)));
