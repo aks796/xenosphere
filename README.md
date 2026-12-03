@@ -32,7 +32,10 @@ or without Horizon-OC's overclocking loader.
 [**aks796.github.io/xenosphere**](https://aks796.github.io/xenosphere/) finds
 it for you. On the Switch, System Settings › System shows the version line, for
 example `20.1.0|AMS 1.12.2|E`: the number after `AMS` is your Atmosphère
-version. Every release is also on the
+version. Not sure whether a pack changed your Atmosphère? The page can also
+check the `atmosphere/package3` on your SD card: it reads the file in your
+browser (nothing is uploaded) and says whether it is the official Atmosphère, a
+pack's (and which parts it changed) or Xenosphere already. Every release is also on the
 [releases page](https://github.com/aks796/xenosphere/releases), tagged with the
 Atmosphère version it is for.
 
@@ -242,7 +245,9 @@ it, `git am --continue`, then export. `patches/sources/` keeps the changes as
 first written.
 
 `tools/make_site.py` rebuilds the web page (`docs/`) from the releases, and
-`assets/make_art.py` the icon and banners.
+`assets/make_art.py` the icon and banners. The page's package3 check compares
+against `tools/package3_ids.json`: after new zips are in `out/release`, run
+`tools/package3_ids.py` before `make_site.py`.
 
 ## Support
 

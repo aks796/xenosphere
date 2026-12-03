@@ -39,6 +39,9 @@ takes away any right the GPL gives.
   Atmosphère release. The README's *Building* section has the details.
 - `tools/make_site.py` rebuilds `docs/` and the README's release table from the
   published releases; `assets/make_art.py` makes the icon and banners.
+  `tools/package3_ids.py` makes `tools/package3_ids.json`, what the page's
+  package3 check compares against (official zips in `work/downloads`, the zips
+  in `out/release`, Nexus's pack): run it when there are new zips.
 - `tools/nexus_loader.py` and `tools/make_nexus.py` make the Nexus USB HATS
   zips (the README's *Nexus USB HATS* and *Building* sections). Nexus's
   `nexus-loader.kip` is rebuilt only from the source its release was built

@@ -11,7 +11,11 @@ saved earlier (default: asked now). Writes docs/index.html, and copies
 assets/icon-256.png and assets/banner.png next to it (icon, link preview),
 and the release table between the README's markers. The page is in English,
 Spanish and Brazilian Portuguese (TEXT and MSG in its script; ?lang=es or
-?lang=pt picks one, otherwise the browser's language)."""
+?lang=pt picks one, otherwise the browser's language).
+
+Its "Check your SD card's package3" reads a package3 in the browser (it is
+never uploaded) and compares it with tools/package3_ids.json: run
+tools/package3_ids.py first when there are new zips in out/release."""
 
 import argparse
 import json
@@ -24,6 +28,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 REPO = "aks796/xenosphere"
+IDS = os.path.join(HERE, "package3_ids.json")  # tools/package3_ids.py
 
 
 def releases(path):
@@ -192,6 +197,7 @@ code { font: 500 14px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color
   background: linear-gradient(180deg, #e9ebef, #c4c7cd); color: #0b0c0e; font-family: inherit; font-size: 16px; font-weight: 600;
 }
 .primary:disabled { opacity: .35; cursor: default; }
+.primary[hidden] { display: none; }
 .linkish { border: 0; background: none; color: var(--accent); font-family: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 0; }
 .review { margin: 18px 0 0; }
 .review div { display: grid; grid-template-columns: minmax(120px, 34%) 1fr; gap: 6px 14px; padding: 12px 0; border-top: 1px solid var(--line); }
@@ -229,6 +235,21 @@ label.field { margin-top: 18px; }
 .checklist input:checked + span { color: var(--dim); }
 .progress { font-size: 14px; color: var(--dim); }
 .ok { color: var(--ok); font-weight: 600; }
+.drop {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  margin: 20px 0 0; padding: 38px 20px; border: 1.5px dashed #3c4048; border-radius: 14px; background: #0e0f12;
+  text-align: center; cursor: pointer; transition: border-color .15s ease, background .15s ease;
+}
+.drop:hover, .drop.over { border-color: #6a6f7a; background: #121317; }
+.drop:focus-within { border-color: #8a8f99; box-shadow: 0 0 0 3px rgba(216,219,225,.08); }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.drop strong { color: var(--text); font-weight: 600; font-size: 17px; }
+.drop small { color: var(--dim); font-size: 14px; }
+.drop code { font-size: 15px; }
+.private { font-size: 13px; color: var(--dim); margin: 10px 0 0; }
+#p3result .card { margin-top: 18px; }
+#p3result .sub { margin-top: 10px; }
+.ask { font-size: 14px; color: var(--dim); margin: 18px 0 0; }
 footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: center; }
 @media (max-width: 640px) {
   main { padding: 36px 16px 56px; }
@@ -275,6 +296,20 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: cente
       <button type="button" class="primary" id="continue" data-t="continue" disabled>Continue</button>
       <p class="sub" data-t="pickLabel">Or tap your Atmosphère version:</p>
       <div class="versions" id="versions" aria-label="Atmosphère versions"></div>
+      <p class="ask"><span data-t="checkAsk">Not sure?</span> <button type="button" class="linkish" data-check data-t="checkLink">Check your SD card's package3</button></p>
+    </div>
+
+    <div class="screen" data-s="check">
+      <h3 data-t="checkTitle">Check your SD card</h3>
+      <p data-t="checkText">Put the SD card in your PC and drop its <code>atmosphere/package3</code> here. It's one 8 MB file, the part of Atmosphère that starts the Switch, and it shows which Atmosphère you have and whether a pack changed it.</p>
+      <label class="drop" id="drop">
+        <input type="file" id="p3">
+        <strong data-t="dropTitle">Drop package3 here</strong>
+        <small data-t="dropOr">or click to choose it</small>
+      </label>
+      <p class="private" data-t="private">The file stays on your computer: this page reads it in your browser and sends it nowhere.</p>
+      <div id="p3result" aria-live="polite"></div>
+      <button type="button" class="primary" id="p3go" data-t="continue" hidden>Continue</button>
     </div>
 
     <div class="screen q" data-s="pack" data-q="pack">
@@ -286,6 +321,7 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: cente
         <button type="button" data-v="ultra" data-t="optUltra"><strong>UltraNX</strong><small>Its version line says Ultra instead of AMS</small></button>
         <button type="button" data-v="other" data-t="optOther"><strong>Another pack, or not sure</strong><small>Its version line still says AMS</small></button>
       </div>
+      <p class="ask"><span data-t="checkAsk">Not sure?</span> <button type="button" class="linkish" data-check data-t="checkLink">Check your SD card's package3</button></p>
     </div>
     <div class="screen q" data-s="nx" data-q="nx">
       <h3 data-t="qNx">Which Nexus pack is on your SD card?</h3>
@@ -364,6 +400,9 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: cente
 
 <script>
 const RELEASES = __DATA__;
+// What a package3 is checked against (tools/package3_ids.py): each official
+// Atmosphère's parts, the package3 of each Xenosphere zip, and packs' own.
+const IDS = __IDS__;
 const REPO = "__REPO__";
 const DISCORD = "https://discord.gg/aZfS5TEeTh";
 // UltraNX shows "Ultra <version>" where Atmosphère shows "AMS <version>": the Atmosphère each is built on.
@@ -426,6 +465,11 @@ const TEXT = {
     back: "‹ Atrás", continue: "Continuar", reviewTitle: "Revisa tus respuestas",
     reviewText: "Comprueba que coinciden con tu Switch y luego descarga tu archivo.", getFile: "Obtener mi Xenosphere", startOver: "Empezar de nuevo",
     installTitle: "Instálalo",
+    checkAsk: "¿No estás seguro?", checkLink: "Revisa el package3 de tu tarjeta SD",
+    checkTitle: "Revisa tu tarjeta SD",
+    checkText: "Pon la tarjeta SD en tu PC y suelta aquí su <code>atmosphere/package3</code>. Es un solo archivo de 8 MB, la parte de Atmosphère que arranca la Switch, y muestra qué Atmosphère tienes y si un pack lo modificó.",
+    dropTitle: "Suelta package3 aquí", dropOr: "o haz clic para elegirlo",
+    private: "El archivo no sale de tu ordenador: esta página lo lee en tu navegador y no lo envía a ningún sitio.",
     whatText: 'Xenosphere es la versión oficial de Atmosphère con su kernel y su Loader recompilados para <a href="https://github.com/aks796/Vista">Vista</a> (PS Vita), un port de 3DS en desarrollo, <a href="https://github.com/autorunhq/autorun">Autorun</a> (Windows) y los ports de <a href="https://github.com/aks796/android32">android32</a>. Cada cambio afecta solo a los programas que nombra: el sistema y todos los demás programas funcionan exactamente igual que con la versión oficial. El código fuente y los scripts para compilarlo están en <a href="https://github.com/__REPO__">GitHub</a>.',
     footer: 'Hecho por <a href="https://github.com/aks796">aks796</a>, que trajo el software nativo de 32 bits a la Switch. Gratis, con apoyo en <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>Xenosphere está hecho a partir de <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) y no es una versión de Atmosphère. Compilado el __DATE__.',
   },
@@ -470,6 +514,11 @@ const TEXT = {
     back: "‹ Voltar", continue: "Continuar", reviewTitle: "Confira suas respostas",
     reviewText: "Confira se batem com o seu Switch e depois baixe o seu arquivo.", getFile: "Obter meu Xenosphere", startOver: "Começar de novo",
     installTitle: "Instale",
+    checkAsk: "Não tem certeza?", checkLink: "Confira o package3 do seu cartão SD",
+    checkTitle: "Confira seu cartão SD",
+    checkText: "Coloque o cartão SD no PC e solte aqui o <code>atmosphere/package3</code> dele. É um arquivo só, de 8 MB, a parte do Atmosphère que inicia o Switch, e ele mostra qual Atmosphère você tem e se um pack o mudou.",
+    dropTitle: "Solte o package3 aqui", dropOr: "ou clique para escolher",
+    private: "O arquivo não sai do seu computador: esta página o lê no seu navegador e não o envia para lugar nenhum.",
     whatText: 'O Xenosphere é a versão oficial do Atmosphère com o kernel e o Loader recompilados para o <a href="https://github.com/aks796/Vista">Vista</a> (PS Vita), um port de 3DS em andamento, o <a href="https://github.com/autorunhq/autorun">Autorun</a> (Windows) e os ports do <a href="https://github.com/aks796/android32">android32</a>. Cada mudança vale só para os programas que ela cita: o sistema e todos os outros programas rodam exatamente como na versão oficial. O código-fonte e os scripts de build estão no <a href="https://github.com/__REPO__">GitHub</a>.',
     footer: 'Feito por <a href="https://github.com/aks796">aks796</a>, que trouxe software nativo de 32 bits para o Switch. Gratuito, com apoio pelo <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>O Xenosphere é feito a partir do <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) e não é uma versão do Atmosphère. Compilado em __DATE__.',
   },
@@ -533,6 +582,24 @@ const MSG = {
     cCheckNexus: a => `Check: System Settings › System still shows <strong>AMS ${a}</strong>, a game on your USB drive still starts, and Vista starts without saying Xenosphere is missing.`,
     afterUpdateNexus: n => `This zip fits Nexus ${n} only. Before you update Nexus, take the lines you added out of hekate_ipl.ini (a Nexus on a newer Atmosphère won't start with this kernel), then come back here for the zip that fits the new one.`,
     restoreNexus: hoc => `To go back: copy the files in <code>xenosphere-backup</code> back to where they were (hekate_ipl.ini too), and delete <code>atmosphere/mesosphere.bin</code>${hoc ? "" : " and <code>atmosphere/kips/xenosphere-loader.kip</code>"}.`,
+    checkStep: "SD card check", and: "and", fromCard: "from your package3", p3Reading: "Reading package3…",
+    p3NotP3: "That isn't a package3. Pick the file named <code>package3</code> (8 MB, no extension) in the SD card's <code>atmosphere</code> folder.",
+    p3MacDot: "That's one of the hidden files a Mac leaves next to the files it copies. Pick <code>package3</code> itself.",
+    p3NoCrypto: "This browser can't read the file here. Try another browser, or go back and answer the questions.",
+    p3Meta: (f, g) => `Firmware up to ${f} · git ${g}`,
+    p3Official: a => `Official Atmosphère ${a}`,
+    p3OfficialText: "Atmosphère's own package3, with nothing changed. Xenosphere's is the same file with its own kernel and Loader in it.",
+    p3Xeno: a => `Xenosphere ${a}`,
+    p3XenoText: f => `It's already on the card (from ${f}). If Vista still says Xenosphere is missing, the Switch isn't starting from this file: in Hekate, the entry you start needs <code>pkg3=atmosphere/package3</code> (or <code>fss0=</code>) and no <code>kernel=</code> line. Continue to get it again, or another kind of it.`,
+    p3XenoOld: a => `Xenosphere ${a}, an older build`,
+    p3XenoOldText: "Not the one on the releases page now. Continue to get the current one.",
+    p3NexusText: "Nexus's own Atmosphère, with its USB support. Xenosphere has a zip made for it.",
+    p3Changed: a => `Atmosphère ${a}, changed`,
+    p3ChangedOne: (p, x) => `One part of it isn't Atmosphère's own: ${p}. ${x ? "A pack changed it, or an older Xenosphere did." : "A pack changed it."}`,
+    p3ChangedMany: (p, x) => `Some parts of it aren't Atmosphère's own: ${p}. ${x ? "A pack changed them, or an older Xenosphere did." : "A pack changed them."}`,
+    p3Fork: (g, a, o) => `It was built from changed source code: git ${g}, where Atmosphère ${a}'s own is ${o}.`,
+    p3Differs: (s, c) => `The Switch said AMS ${s}, but the card has Atmosphère ${c}. The card's is the one that starts next, so this goes with ${c}.`,
+    changedNote: p => `Xenosphere's package3 replaces yours, so those changes to its ${p} go. If a pack made them, ask on ${DISC}Vista's Discord</a> before installing.`,
   },
   es: {
     placeholder: "20.1.0|AMS 1.12.2|E", versions: "Versiones de Atmosphère", upTo: f => "Firmware hasta " + f,
@@ -592,6 +659,24 @@ const MSG = {
     cCheckNexus: a => `Comprueba: Configuración de la consola › Consola sigue mostrando <strong>AMS ${a}</strong>, un juego de tu disco USB sigue abriendo, y Vista arranca sin decir que falta Xenosphere.`,
     afterUpdateNexus: n => `Este zip solo sirve para Nexus ${n}. Antes de actualizar Nexus, quita de hekate_ipl.ini las líneas que añadiste (un Nexus con un Atmosphère más nuevo no arranca con este kernel) y luego vuelve aquí por el zip que le corresponda.`,
     restoreNexus: hoc => `Para volver atrás: copia los archivos de <code>xenosphere-backup</code> a donde estaban (también hekate_ipl.ini), y borra <code>atmosphere/mesosphere.bin</code>${hoc ? "" : " y <code>atmosphere/kips/xenosphere-loader.kip</code>"}.`,
+    checkStep: "Revisión de la SD", and: "y", fromCard: "según tu package3", p3Reading: "Leyendo package3…",
+    p3NotP3: "Eso no es un package3. Elige el archivo llamado <code>package3</code> (8 MB, sin extensión) en la carpeta <code>atmosphere</code> de la tarjeta SD.",
+    p3MacDot: "Ese es uno de los archivos ocultos que un Mac deja junto a los archivos que copia. Elige el propio <code>package3</code>.",
+    p3NoCrypto: "Este navegador no puede leer el archivo aquí. Prueba con otro navegador, o vuelve atrás y responde las preguntas.",
+    p3Meta: (f, g) => `Firmware hasta ${f} · git ${g}`,
+    p3Official: a => `Atmosphère ${a} oficial`,
+    p3OfficialText: "El package3 propio de Atmosphère, sin ningún cambio. El de Xenosphere es el mismo archivo con su propio kernel y su Loader dentro.",
+    p3Xeno: a => `Xenosphere ${a}`,
+    p3XenoText: f => `Ya está en la tarjeta (de ${f}). Si Vista sigue diciendo que falta Xenosphere, la Switch no arranca desde este archivo: en Hekate, la entrada que arrancas necesita <code>pkg3=atmosphere/package3</code> (o <code>fss0=</code>) y ninguna línea <code>kernel=</code>. Continúa para descargarlo otra vez, o en otra variante.`,
+    p3XenoOld: a => `Xenosphere ${a}, una versión anterior`,
+    p3XenoOldText: "No es la que está ahora en la página de releases. Continúa para descargar la actual.",
+    p3NexusText: "El Atmosphère propio de Nexus, con su soporte USB. Xenosphere tiene un zip hecho para él.",
+    p3Changed: a => `Atmosphère ${a}, modificado`,
+    p3ChangedOne: (p, x) => `Una parte no es la de Atmosphère: ${p}. ${x ? "La cambió un pack, o un Xenosphere anterior." : "La cambió un pack."}`,
+    p3ChangedMany: (p, x) => `Algunas partes no son las de Atmosphère: ${p}. ${x ? "Las cambió un pack, o un Xenosphere anterior." : "Las cambió un pack."}`,
+    p3Fork: (g, a, o) => `Se compiló a partir de código modificado: git ${g}, y el de Atmosphère ${a} es ${o}.`,
+    p3Differs: (s, c) => `La Switch decía AMS ${s}, pero la tarjeta tiene Atmosphère ${c}. El de la tarjeta es el que arranca la próxima vez, así que se usa ${c}.`,
+    changedNote: p => `El package3 de Xenosphere reemplaza el tuyo, y con él los cambios en ${p}. Si los hizo un pack, pregunta en el ${DISC}Discord de Vista</a> antes de instalar.`,
   },
   pt: {
     placeholder: "20.1.0|AMS 1.12.2|E", versions: "Versões do Atmosphère", upTo: f => "Firmware até " + f,
@@ -651,6 +736,24 @@ const MSG = {
     cCheckNexus: a => `Confira: Configurações do console › Sistema continua mostrando <strong>AMS ${a}</strong>, um jogo do seu drive USB continua abrindo, e o Vista abre sem dizer que o Xenosphere está faltando.`,
     afterUpdateNexus: n => `Este zip só serve para o Nexus ${n}. Antes de atualizar o Nexus, tire do hekate_ipl.ini as linhas que você adicionou (um Nexus com um Atmosphère mais novo não inicia com este kernel), e depois volte aqui para pegar o zip que serve para o novo.`,
     restoreNexus: hoc => `Para voltar: copie os arquivos de <code>xenosphere-backup</code> de volta para onde estavam (o hekate_ipl.ini também), e apague <code>atmosphere/mesosphere.bin</code>${hoc ? "" : " e <code>atmosphere/kips/xenosphere-loader.kip</code>"}.`,
+    checkStep: "Conferência do SD", and: "e", fromCard: "pelo seu package3", p3Reading: "Lendo o package3…",
+    p3NotP3: "Isso não é um package3. Escolha o arquivo chamado <code>package3</code> (8 MB, sem extensão) na pasta <code>atmosphere</code> do cartão SD.",
+    p3MacDot: "Esse é um dos arquivos ocultos que o Mac deixa ao lado dos arquivos que copia. Escolha o próprio <code>package3</code>.",
+    p3NoCrypto: "Este navegador não consegue ler o arquivo aqui. Tente outro navegador, ou volte e responda as perguntas.",
+    p3Meta: (f, g) => `Firmware até ${f} · git ${g}`,
+    p3Official: a => `Atmosphère ${a} oficial`,
+    p3OfficialText: "O package3 do próprio Atmosphère, sem nenhuma mudança. O do Xenosphere é o mesmo arquivo com o kernel e o Loader dele dentro.",
+    p3Xeno: a => `Xenosphere ${a}`,
+    p3XenoText: f => `Ele já está no cartão (do ${f}). Se o Vista ainda diz que o Xenosphere está faltando, o Switch não está iniciando por este arquivo: no Hekate, a entrada que você inicia precisa de <code>pkg3=atmosphere/package3</code> (ou <code>fss0=</code>) e nenhuma linha <code>kernel=</code>. Continue para baixá-lo de novo, ou em outra variante.`,
+    p3XenoOld: a => `Xenosphere ${a}, uma versão anterior`,
+    p3XenoOldText: "Não é a que está na página de releases agora. Continue para baixar a atual.",
+    p3NexusText: "O Atmosphère próprio do Nexus, com o suporte USB dele. O Xenosphere tem um zip feito para ele.",
+    p3Changed: a => `Atmosphère ${a}, modificado`,
+    p3ChangedOne: (p, x) => `Uma parte dele não é a do Atmosphère: ${p}. ${x ? "Um pack a mudou, ou um Xenosphere anterior." : "Um pack a mudou."}`,
+    p3ChangedMany: (p, x) => `Algumas partes dele não são as do Atmosphère: ${p}. ${x ? "Um pack as mudou, ou um Xenosphere anterior." : "Um pack as mudou."}`,
+    p3Fork: (g, a, o) => `Ele foi compilado a partir de código modificado: git ${g}, e o do Atmosphère ${a} é ${o}.`,
+    p3Differs: (s, c) => `O Switch dizia AMS ${s}, mas o cartão tem o Atmosphère ${c}. O do cartão é o que inicia da próxima vez, então vale o ${c}.`,
+    changedNote: p => `O package3 do Xenosphere substitui o seu, e junto as mudanças em ${p}. Se foi um pack que as fez, pergunte no ${DISC}Discord do Vista</a> antes de instalar.`,
   },
 };
 
@@ -672,7 +775,8 @@ const m = (k, ...a) => { const v = (MSG[lang] && k in MSG[lang] ? MSG[lang] : MS
 
 // The answers so far. The version line fills ams, fw and mmc; UltraNX's line
 // ("23.5.0|Ultra 3.1|RC1|E") fills ultra and the pack too.
-const st = { ams: "", fw: "", mmc: "", ultra: "", pack: "", nx: "", hoc: "", tin: "", e40: "", boot: "", checks: new Set() };
+// found: what a checked package3 said ({ label, pack, changed }), kept while the pack answer is its.
+const st = { ams: "", fw: "", mmc: "", ultra: "", pack: "", nx: "", hoc: "", tin: "", e40: "", boot: "", found: null, checks: new Set() };
 
 // "1.12.2" is Atmosphère's version, "20.1.0" a firmware's (theirs start at 13).
 function parse(text) {
@@ -808,7 +912,8 @@ function pick(r) {
   if (ultra) why.push(m("whyUltraKip"));
   if (ultra && st.mmc === "S") why.push(m("whyUltraS"));
   if (!ultra && st.e40 === "yes" && st.mmc === "S") why.push(m("e40S"));
-  if (st.pack === "other") notes.push(m("otherPack"));
+  if (st.pack === "other") notes.push(st.found && st.found.pack === "other" && st.found.changed.length
+    ? m("changedNote", listParts(st.found.changed)) : m("otherPack"));
   return { b, why, notes, skipKip, hocKip: !!b.hoc && !skipKip };
 }
 
@@ -826,6 +931,145 @@ function pickNexus(r) {
   const why = [m("whyNexus", esc(nx))];
   if (b.hoc) why.push(m("whyNexusHoc", esc(b.hoc)));
   return { b, why, notes: [], nexus: nx, hocKip: !!b.hoc };
+}
+
+// The SD card check: the package3 is read here, in the browser, and nothing is
+// sent anywhere. Its header gives the Atmosphère and firmware versions and the
+// git revision; each part (kernel, Loader, Exosphère, each KIP...) is hashed
+// and compared with the official release's, Xenosphere's zips and packs'.
+const PART_ORDER = ["mesosphere", "Loader", "exosphere"];
+const partName = n => ({ mesosphere: "kernel", exosphere: "Exosphère", fusee: "Fusée", emummc: "emuMMC" })[n] || n;
+const listParts = ns => {
+  const s = ns.map(n => esc(partName(n)));
+  return s.length < 2 ? s.join("") : s.slice(0, -1).join(", ") + " " + m("and") + " " + s[s.length - 1];
+};
+const hasBytes = (hay, text) => {
+  const n = [...text].map(c => c.charCodeAt(0));
+  outer: for (let i = 0; i + n.length <= hay.length; i++) {
+    for (let j = 0; j < n.length; j++) if (hay[i + j] !== n[j]) continue outer;
+    return true;
+  }
+  return false;
+};
+async function hash(bytes) {
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return [...d].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, IDS.short);
+}
+
+async function readPackage3(file) {
+  if (/^\._/.test(file.name)) return { kind: "macdot" };
+  if (!(window.crypto && crypto.subtle)) return { kind: "nocrypto" };
+  if (file.size < 0x400 || file.size > 0x1000000) return { kind: "notp3" };
+  const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer);
+  const ascii = (at, n) => String.fromCharCode(...buf.subarray(at, at + n));
+  if (ascii(0, 4) !== "PK31" || ascii(0x20, 4) !== "FSS0") return { kind: "notp3" };
+  const table = dv.getUint32(0x2C, true), count = dv.getUint32(0x30, true);
+  if (count > 64 || table + count * 0x20 > buf.length) return { kind: "notp3" };
+  const out = {
+    version: `${buf[0x3B]}.${buf[0x3A]}.${buf[0x39]}`,
+    firmware: `${buf[0x37]}.${buf[0x36]}.${buf[0x35]}`,
+    git: dv.getUint32(0x3C, true).toString(16).padStart(8, "0"),
+  };
+  const parts = {};
+  let loader = null;
+  for (let i = 0; i < count; i++) {
+    const e = table + i * 0x20, at = dv.getUint32(e, true), size = dv.getUint32(e + 4, true);
+    const name = ascii(e + 0x10, 16).replace(/\0[\s\S]*$/, "");
+    if (at + size > buf.length) return { kind: "notp3" };
+    parts[name] = await hash(buf.subarray(at, at + size));
+    if (name === "Loader") loader = buf.subarray(at, at + size);
+  }
+  const x = IDS.xenosphere.find(x => x.kernel === parts.mesosphere && x.loader === parts.Loader);
+  if (x) return { ...out, kind: "xeno", x };
+  if (loader && ["vita32", "big32", "ctr32"].some(t => hasBytes(loader, t))) return { ...out, kind: "xenoOld" };
+  const p = IDS.packs.find(p => p.kernel === parts.mesosphere && p.loader === parts.Loader);
+  if (p) return { ...out, kind: "pack", p };
+  const o = IDS.official.find(o => o.version === out.version);
+  if (!o) return { ...out, kind: "unknown" };
+  const names = [...new Set([...Object.keys(o.parts), ...Object.keys(parts)])];
+  const changed = names.filter(n => parts[n] !== o.parts[n])
+    .sort((a, b) => (PART_ORDER.indexOf(a) + 1 || 99) - (PART_ORDER.indexOf(b) + 1 || 99));
+  if (!changed.length && out.git === o.git) return { ...out, kind: "official" };
+  return { ...out, kind: "changed", changed, fork: out.git !== o.git ? o.git : "" };
+}
+
+// The check's answer, or null; reading: a file is being read. auto: the
+// questions the check answered, which the wizard then skips.
+let checked = null, reading = false;
+const auto = new Set();
+
+function renderCheck() {
+  const box = $("p3result");
+  $("p3go").hidden = true;
+  if (reading) { box.innerHTML = `<p class="sub">${m("p3Reading")}</p>`; return; }
+  const f = checked;
+  if (!f) { box.innerHTML = ""; return; }
+  if (f.kind === "macdot" || f.kind === "notp3" || f.kind === "nocrypto")
+    return void (box.innerHTML = notice(m({ macdot: "p3MacDot", notp3: "p3NotP3", nocrypto: "p3NoCrypto" }[f.kind])));
+  const v = esc(f.version), meta = m("p3Meta", esc(f.firmware), esc(f.git));
+  let title = "", text = [];
+  if (f.kind === "official") { title = m("p3Official", v); text.push(m("p3OfficialText")); }
+  if (f.kind === "xeno") { title = m("p3Xeno", v); text.push(m("p3XenoText", f.x.zips.map(z => esc(`xenosphere-${z}.zip`)).join(", "))); }
+  if (f.kind === "xenoOld") { title = m("p3XenoOld", v); text.push(m("p3XenoOldText")); }
+  if (f.kind === "pack") { title = `${esc(f.p.name)} · Atmosphère ${v}`; text.push(m("p3NexusText")); }
+  if (f.kind === "changed") {
+    title = m("p3Changed", v);
+    // Xenosphere only ever changes the kernel and the Loader.
+    const xenoLike = !f.fork && f.changed.every(n => n === "mesosphere" || n === "Loader");
+    if (f.changed.length) text.push(m(f.changed.length === 1 ? "p3ChangedOne" : "p3ChangedMany", listParts(f.changed), xenoLike));
+    if (f.fork) text.push(m("p3Fork", esc(f.git), v, esc(f.fork)));
+  }
+  let tail = "";
+  const r = RELEASES.find(x => x.atmosphere === f.version);
+  if (f.kind === "unknown" || !r) {
+    title = `Atmosphère ${v}`;
+    tail = `<p class="notice">${cmp(f.version, newest.atmosphere) > 0 ? m("tooNew", v, esc(newest.atmosphere))
+      : cmp(f.version, oldest.atmosphere) < 0 ? m("tooOld", esc(oldest.atmosphere), esc(newest.atmosphere), esc(newest.firmware))
+      : m("none", v)}</p>`;
+  } else {
+    if (st.ams && st.ams !== f.version) tail = `<p class="notice">${m("p3Differs", esc(st.ams), v)}</p>`;
+    $("p3go").hidden = false;
+  }
+  box.innerHTML = `<div class="card"><div class="title">${title}</div><div class="meta">${meta}</div>
+    ${text.map(t => `<p class="sub">${t}</p>`).join("")}${tail}</div>`;
+}
+
+// How the review names what the check found.
+const foundLabel = f => ({ official: () => m("p3Official", esc(f.version)), xeno: () => m("p3Xeno", esc(f.version)),
+  xenoOld: () => m("p3XenoOld", esc(f.version)), pack: () => `${esc(f.name)} · Atmosphère ${esc(f.version)}`,
+  changed: () => m("p3Changed", esc(f.version)) })[f.kind]();
+
+// Continue from the check: its answers go in, then the first question still open.
+function applyCheck() {
+  const f = checked, ultra = st.pack === "ultra";
+  const fill = (q, v) => { st[q] = v; auto.add(q); };
+  auto.clear();
+  st.ams = f.version;
+  const setPack = pack => {
+    fill("pack", pack); if (pack !== "ultra") st.ultra = "";
+    st.found = { pack, kind: f.kind, version: f.version, name: f.p ? f.p.name : "", changed: f.changed || [] };
+  };
+  if (f.kind === "official") { setPack("official"); fill("tin", "no"); fill("e40", "no"); }
+  if (f.kind === "xeno" || f.kind === "xenoOld") {
+    // Xenosphere's package3 already replaced the pack's: the official answers fit, UltraNX's line stays UltraNX.
+    setPack(ultra ? "ultra" : "official");
+    if (f.kind === "xeno") {
+      fill("tin", f.x.tinfoil ? "yes" : "no"); fill("e40", f.x.e40 ? "yes" : "no");
+      if (f.x.zips.every(z => z.includes("-hoc-"))) fill("hoc", "yes");
+    }
+  }
+  if (f.kind === "pack") { setPack("nexus"); fill("nx", nexusOf(release()) === f.p.nx ? "match" : "other"); }
+  if (f.kind === "changed") setPack(ultra ? "ultra" : "other");
+  versionOk = !!renderFound();
+  go(versionOk ? (firstUnanswered(flow()) || "review") : "version");
+}
+
+async function checkFile(file) {
+  if (!file) return;
+  reading = true; checked = null; renderCheck();
+  try { checked = await readPackage3(file); } catch (e) { checked = { kind: "notp3" }; }
+  reading = false;
+  renderCheck();
 }
 
 function renderResult(r, p) {
@@ -898,13 +1142,15 @@ function next() {
     if (!open) { editing = false; return go("review"); }
     return go(open);
   }
-  const i = f.indexOf(screen);
-  go(f[Math.min(i + 1, f.length - 1)]);
+  let j = f.indexOf(screen) + 1;
+  while (j < f.length - 1 && auto.has(f[j]) && st[f[j]]) j++;
+  go(f[Math.min(j, f.length - 1)]);
 }
 
 // The screen before, as the browser's back button goes (after a "Change", that is the review).
 function back() {
   if (depth > 0) { history.back(); return; }
+  if (screen === "check") return go("version");
   const f = flow(), i = f.indexOf(screen);
   if (i > 0) go(f[i - 1]);
 }
@@ -914,7 +1160,8 @@ function renderReview(r) {
                  st.ultra && m("ultraChip", esc(st.ultra))].filter(Boolean).join(" · "), "version"]];
   for (const q of flow().filter(x => QUESTIONS.includes(x))) {
     const chosen = document.querySelector(`.q[data-q="${q}"] button[aria-pressed="true"] strong`);
-    rows.push([m("r_" + q), chosen ? chosen.innerHTML : "", q]);
+    const fromCard = q === "pack" && st.found && st.found.pack === st.pack;
+    rows.push([m("r_" + q), fromCard ? `${foundLabel(st.found)} · ${m("fromCard")}` : chosen ? chosen.innerHTML : "", q]);
   }
   $("review").innerHTML = rows.map(([label, value, to]) =>
     `<div><dt>${label}</dt><dd><span>${value}</span><button type="button" class="linkish" data-go="${to}">${m("change")}</button></dd></div>`).join("");
@@ -926,17 +1173,20 @@ function render() {
   $("continue").disabled = !versionOk;
   const f = flow();
   // A screen that cannot be shown yet (a link, or the browser's back and forward) goes to the first one that can.
-  if (!f.includes(screen)) screen = versionOk ? (firstUnanswered(f) || "review") : "version";
+  if (screen !== "check" && !f.includes(screen)) screen = versionOk ? (firstUnanswered(f) || "review") : "version";
   if ((screen === "review" || screen === "result") && firstUnanswered(f)) screen = firstUnanswered(f);
   for (const el of document.querySelectorAll(".screen")) el.classList.toggle("active", el.dataset.s === screen);
   for (const el of document.querySelectorAll(".q"))
-    for (const b of el.querySelectorAll("button")) b.setAttribute("aria-pressed", st[el.dataset.q] === b.dataset.v ? "true" : "false");
+    for (const b of el.querySelectorAll(".choices button")) b.setAttribute("aria-pressed", st[el.dataset.q] === b.dataset.v ? "true" : "false");
   // Where we are: the version and the questions count, the review and the result do not.
-  const steps = flow(true).filter(x => x === "version" || QUESTIONS.includes(x));
+  const steps = flow(true).filter(x => x === "version" || (QUESTIONS.includes(x) && (!(auto.has(x) && st[x]) || x === screen)));
   const at = steps.indexOf(screen);
-  $("stepLabel").textContent = at >= 0 ? m("stepOf", at + 1, steps.length) : screen === "review" ? m("reviewStep") : m("doneStep");
-  $("bar").style.width = (at >= 0 ? (at / steps.length) * 100 : screen === "review" ? 92 : 100) + "%";
+  $("stepLabel").textContent = at >= 0 ? m("stepOf", at + 1, steps.length) : screen === "review" ? m("reviewStep")
+    : screen === "check" ? m("checkStep") : m("doneStep");
+  // The check is a side trip: the bar stays where it was.
+  if (screen !== "check") $("bar").style.width = (at >= 0 ? (at / steps.length) * 100 : screen === "review" ? 92 : 100) + "%";
   $("back").hidden = screen === "version";
+  if (screen === "check") renderCheck();
   if (!versionOk) return;
   if (nexusOf(r)) $("nxThis").innerHTML = m("nxThis", esc(nexusOf(r)));
   if (screen === "review") renderReview(r);
@@ -961,9 +1211,11 @@ for (const r of RELEASES) {
   list.appendChild(b);
 }
 for (const el of document.querySelectorAll(".q")) {
-  for (const b of el.querySelectorAll("button")) {
+  for (const b of el.querySelectorAll(".choices button")) {
     b.addEventListener("click", () => {
       st[el.dataset.q] = b.dataset.v;
+      auto.delete(el.dataset.q);
+      if (el.dataset.q === "pack") st.found = null;
       if (el.dataset.q === "pack" && b.dataset.v !== "ultra") st.ultra = "";
       render();
       setTimeout(next, 160); // the choice shows as picked, then the next screen
@@ -971,6 +1223,18 @@ for (const el of document.querySelectorAll(".q")) {
   }
 }
 $("continue").addEventListener("click", () => { if (versionOk) next(); });
+for (const b of document.querySelectorAll("[data-check]")) b.addEventListener("click", () => go("check"));
+const drop = $("drop"), p3 = $("p3");
+p3.addEventListener("change", () => { checkFile(p3.files[0]); p3.value = ""; });
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => {
+  e.preventDefault(); drop.classList.remove("over");
+  checkFile(e.dataTransfer && e.dataTransfer.files[0]);
+});
+// A file dropped beside the box would make the browser open it in place of the page.
+for (const t of ["dragover", "drop"]) window.addEventListener(t, e => e.preventDefault());
+$("p3go").addEventListener("click", () => { if (checked && checked.version) applyCheck(); });
 input.addEventListener("keydown", e => { if (e.key === "Enter" && versionOk) next(); });
 $("back").addEventListener("click", back);
 $("getFile").addEventListener("click", () => go("result"));
@@ -981,8 +1245,9 @@ $("review").addEventListener("click", e => {
   go(to);
 });
 $("startOver").addEventListener("click", () => {
-  Object.assign(st, { ams: "", fw: "", mmc: "", ultra: "", pack: "", nx: "", hoc: "", tin: "", e40: "", boot: "" });
+  Object.assign(st, { ams: "", fw: "", mmc: "", ultra: "", pack: "", nx: "", hoc: "", tin: "", e40: "", boot: "", found: null });
   st.checks.clear();
+  checked = null; auto.clear();
   parseMmcFromLine = false; editing = false; input.value = "";
   go("version");
 });
@@ -1095,7 +1360,8 @@ def main():
     import datetime
     page = (PAGE.replace("__MARK__", site_mark()).replace("__REPO__", REPO)
             .replace("__DATE__", datetime.date.today().isoformat())
-            .replace("__DATA__", json.dumps(data, indent=1)))
+            .replace("__DATA__", json.dumps(data, indent=1))
+            .replace("__IDS__", json.dumps(json.load(open(IDS, encoding="utf-8")), separators=(",", ":"))))
     docs = os.path.abspath(args.out) if args.out else os.path.join(ROOT, "docs")
     os.makedirs(docs, exist_ok=True)
     with open(os.path.join(docs, "index.html"), "w", encoding="utf-8") as f:

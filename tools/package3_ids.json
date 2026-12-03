@@ -1,0 +1,627 @@
+{
+ "short": 16,
+ "official": [
+  {
+   "version": "1.10.0",
+   "firmware": "21.0.0",
+   "git": "d9fc6e99",
+   "parts": {
+    "warmboot": "654c5a4486a66505",
+    "tsec_keygen": "4c04434899d04a36",
+    "exosphere_fatal": "20ee452822a9bc28",
+    "exosphere": "8ede70962396cacf",
+    "mesosphere": "804e125d6a15e298",
+    "fusee": "cd7c9067ba6c3cb8",
+    "rebootstub": "c1fcf98fed0d1556",
+    "emummc": "31d07cab47680a2d",
+    "Loader": "c0cbc78dc3fae61a",
+    "NCM": "4c50d80e29ae3116",
+    "ProcessManager": "9ad2bac51717ed98",
+    "sm": "3e24a2340f87e90c",
+    "boot": "07f0feefb06ab489",
+    "spl": "22e2a8c93e613b31",
+    "ams_mitm": "c2ba9cbf1f38789a"
+   },
+   "tag": "1.10.0-prerelease"
+  },
+  {
+   "version": "1.10.1",
+   "firmware": "21.1.0",
+   "git": "21c0f75a",
+   "parts": {
+    "warmboot": "654c5a4486a66505",
+    "tsec_keygen": "4c04434899d04a36",
+    "exosphere_fatal": "20ee452822a9bc28",
+    "exosphere": "2808ec8b2bf46c79",
+    "mesosphere": "02b133493b97c09b",
+    "fusee": "cd7c9067ba6c3cb8",
+    "rebootstub": "c1fcf98fed0d1556",
+    "emummc": "31d07cab47680a2d",
+    "Loader": "c35504ba1b31b41e",
+    "NCM": "396ded762a4cbe2a",
+    "ProcessManager": "8f2b372b23b6f170",
+    "sm": "4567bed09e01573b",
+    "boot": "434135f1e7cc1895",
+    "spl": "0c4e4841abf377fa",
+    "ams_mitm": "8f9eaf0869d1f818"
+   },
+   "tag": "1.10.1"
+  },
+  {
+   "version": "1.10.2",
+   "firmware": "21.2.0",
+   "git": "eb34f978",
+   "parts": {
+    "warmboot": "654c5a4486a66505",
+    "tsec_keygen": "4c04434899d04a36",
+    "exosphere_fatal": "20ee452822a9bc28",
+    "exosphere": "935e6629492a35dc",
+    "mesosphere": "5a086d2479afdb60",
+    "fusee": "e375171505044171",
+    "rebootstub": "c1fcf98fed0d1556",
+    "emummc": "aec9c68f38a22d9c",
+    "Loader": "213b2b2a183241ec",
+    "NCM": "2d1ea2b4a5bb647a",
+    "ProcessManager": "1c1e32103f9cfc71",
+    "sm": "78e1f12f403ae802",
+    "boot": "4542719db9ba571f",
+    "spl": "068c8f125cb50b1f",
+    "ams_mitm": "78c6dce4ea1cea8c"
+   },
+   "tag": "1.10.2"
+  },
+  {
+   "version": "1.11.0",
+   "firmware": "22.0.0",
+   "git": "931e3c37",
+   "parts": {
+    "warmboot": "febfdab4d2657a95",
+    "tsec_keygen": "4c04434899d04a36",
+    "exosphere_fatal": "20ee452822a9bc28",
+    "exosphere": "938f8050e0aa19ed",
+    "mesosphere": "2bb8147cc0a29ea5",
+    "fusee": "5cc44d1e28208bee",
+    "rebootstub": "c1fcf98fed0d1556",
+    "emummc": "d7c01bf8b9bc99c0",
+    "Loader": "82abc222a5859040",
+    "NCM": "c7451a34e8e10a56",
+    "ProcessManager": "c70182c1afcd1614",
+    "sm": "4e77f6309186b8cf",
+    "boot": "4a1f5c2660c23108",
+    "spl": "dfd6e9fd3f7047a2",
+    "ams_mitm": "f3df3e42fc407b32"
+   },
+   "tag": "1.11.0"
+  },
+  {
+   "version": "1.11.1",
+   "firmware": "22.1.0",
+   "git": "d04c20a0",
+   "parts": {
+    "warmboot": "febfdab4d2657a95",
+    "tsec_keygen": "4c04434899d04a36",
+    "exosphere_fatal": "20ee452822a9bc28",
+    "exosphere": "8b806f2dcf2423b7",
+    "mesosphere": "09dfbc7f16725d32",
+    "fusee": "5cc44d1e28208bee",
+    "rebootstub": "c1fcf98fed0d1556",
+    "emummc": "d7c01bf8b9bc99c0",
+    "Loader": "03ec72db053f34ca",
+    "NCM": "755ad93fe5344ad7",
+    "ProcessManager": "3d4ef118fa165d9b",
+    "sm": "147c520d39159172",
+    "boot": "1eac4414a49abf14",
+    "spl": "5834425a0a4c465c",
+    "ams_mitm": "0a0bc92dfe0cfb99"
+   },
+   "tag": "1.11.1"
+  },
+  {
+   "version": "1.11.2",
+   "firmware": "22.5.0",
+   "git": "5388824b",
+   "parts": {
+    "warmboot": "f0272d8f4c0ad140",
+    "tsec_keygen": "4c04434899d04a36",
+    "exosphere_fatal": "512fc2b1f4cbcd58",
+    "exosphere": "e3fcb74ead8ddb5f",
+    "mesosphere": "5b238cc7cece26c5",
+    "fusee": "ca62e177e0f5e305",
+    "rebootstub": "6cd5b1ae36b0fedd",
+    "emummc": "4df3374a104b4e91",
+    "Loader": "255a50cdbf5c800c",
+    "NCM": "d4f80651ffcd7e06",
+    "ProcessManager": "77f36278ec08200e",
+    "sm": "8125dcf995d5a2c2",
+    "boot": "b75f7b3d6f116868",
+    "spl": "9450b46628293c24",
+    "ams_mitm": "e0c940acc23e4e72"
+   },
+   "tag": "1.11.2"
+  },
+  {
+   "version": "1.12.0",
+   "firmware": "23.0.0",
+   "git": "28d6a2e1",
+   "parts": {
+    "warmboot": "f0272d8f4c0ad140",
+    "tsec_keygen": "4c04434899d04a36",
+    "exosphere_fatal": "512fc2b1f4cbcd58",
+    "exosphere": "4187909255db6379",
+    "mesosphere": "83c44d7943f5d15b",
+    "fusee": "6559017e4df5ac41",
+    "rebootstub": "6cd5b1ae36b0fedd",
+    "emummc": "b6b4c151b90278a5",
+    "Loader": "92f34a795aa6f8cf",
+    "NCM": "90fcef922c3d23ca",
+    "ProcessManager": "6a2335527474bdf2",
+    "sm": "2faeaa7b7afb9d0a",
+    "boot": "cd8fd266a40c70d1",
+    "spl": "9e4b33e5facfaf50",
+    "ams_mitm": "6205e253f185af55"
+   },
+   "tag": "1.12.0"
+  },
+  {
+   "version": "1.12.1",
+   "firmware": "23.0.1",
+   "git": "6b0c077b",
+   "parts": {
+    "warmboot": "f0272d8f4c0ad140",
+    "tsec_keygen": "4c04434899d04a36",
+    "exosphere_fatal": "512fc2b1f4cbcd58",
+    "exosphere": "51af685d9a4c4b74",
+    "mesosphere": "6cc469bdf0da19e9",
+    "fusee": "6559017e4df5ac41",
+    "rebootstub": "6cd5b1ae36b0fedd",
+    "emummc": "b6b4c151b90278a5",
+    "Loader": "fbbb8e067b699940",
+    "NCM": "d80b6948c610a1ad",
+    "ProcessManager": "7621d7891d32aaba",
+    "sm": "5506f9222e9abbc8",
+    "boot": "cbe940f493ed24e8",
+    "spl": "d73227ad5f4f20b6",
+    "ams_mitm": "2909c99f61323578"
+   },
+   "tag": "1.12.1"
+  },
+  {
+   "version": "1.12.2",
+   "firmware": "23.5.0",
+   "git": "4e3f3703",
+   "parts": {
+    "warmboot": "f0272d8f4c0ad140",
+    "tsec_keygen": "4c04434899d04a36",
+    "exosphere_fatal": "512fc2b1f4cbcd58",
+    "exosphere": "782dcaf5b74ff54f",
+    "mesosphere": "daaceb301da21749",
+    "fusee": "1ef8e019fcd6e602",
+    "rebootstub": "6cd5b1ae36b0fedd",
+    "emummc": "05da2c3a66914926",
+    "Loader": "82f95a5ac7fa67cd",
+    "NCM": "160036c20d8793d1",
+    "ProcessManager": "34890737b8688d73",
+    "sm": "469a82c377b0f121",
+    "boot": "753c86513b8a0b12",
+    "spl": "bac3bc017c3d6d22",
+    "ams_mitm": "7626750aa19388c8"
+   },
+   "tag": "1.12.2"
+  },
+  {
+   "version": "1.9.1",
+   "firmware": "20.1.0",
+   "git": "b11850b3",
+   "parts": {
+    "warmboot": "654c5a4486a66505",
+    "tsec_keygen": "4c04434899d04a36",
+    "exosphere_fatal": "20ee452822a9bc28",
+    "exosphere": "1d9b307d4c32c7b7",
+    "mesosphere": "810518d46ad4b006",
+    "fusee": "72e1b29eeaa205e4",
+    "rebootstub": "c1fcf98fed0d1556",
+    "emummc": "24d403d77735874e",
+    "Loader": "0b1e0dbd0ebb6556",
+    "NCM": "5ba5456407c7750a",
+    "ProcessManager": "c540688bc0ab7967",
+    "sm": "1c2e3a48484e1b53",
+    "boot": "8146971e452c7fb2",
+    "spl": "f72967cbe6832ba4",
+    "ams_mitm": "a2c69776b991dc49"
+   },
+   "tag": "1.9.1"
+  },
+  {
+   "version": "1.9.2",
+   "firmware": "20.2.0",
+   "git": "af859d9e",
+   "parts": {
+    "warmboot": "654c5a4486a66505",
+    "tsec_keygen": "4c04434899d04a36",
+    "exosphere_fatal": "20ee452822a9bc28",
+    "exosphere": "ac285ed38d723496",
+    "mesosphere": "df94c9983a4f6e7b",
+    "fusee": "72e1b29eeaa205e4",
+    "rebootstub": "c1fcf98fed0d1556",
+    "emummc": "24d403d77735874e",
+    "Loader": "1aece790be17ac82",
+    "NCM": "f42bcc383eeffcfb",
+    "ProcessManager": "938f5d817207fa6f",
+    "sm": "b341cb06979c562f",
+    "boot": "e8eff03032d26094",
+    "spl": "5b96a405822898ff",
+    "ams_mitm": "c006569ea7856346"
+   },
+   "tag": "1.9.2"
+  },
+  {
+   "version": "1.9.3",
+   "firmware": "20.3.0",
+   "git": "8b8e4438",
+   "parts": {
+    "warmboot": "654c5a4486a66505",
+    "tsec_keygen": "4c04434899d04a36",
+    "exosphere_fatal": "20ee452822a9bc28",
+    "exosphere": "720fd5a5171476d5",
+    "mesosphere": "bfada4195780ae9f",
+    "fusee": "72e1b29eeaa205e4",
+    "rebootstub": "c1fcf98fed0d1556",
+    "emummc": "24d403d77735874e",
+    "Loader": "2750da74bb5ab7e8",
+    "NCM": "7979ef2fddbffda3",
+    "ProcessManager": "46c2fee0479328b7",
+    "sm": "48f2e88998ef4f27",
+    "boot": "2cc7e4aba341e24d",
+    "spl": "df59f63cea31d4c5",
+    "ams_mitm": "904c10f34ea368ea"
+   },
+   "tag": "1.9.3"
+  },
+  {
+   "version": "1.9.4",
+   "firmware": "20.4.0",
+   "git": "d7936d3f",
+   "parts": {
+    "warmboot": "654c5a4486a66505",
+    "tsec_keygen": "4c04434899d04a36",
+    "exosphere_fatal": "20ee452822a9bc28",
+    "exosphere": "8bb5e1380ea5396e",
+    "mesosphere": "e2bf4ec353b221f2",
+    "fusee": "72e1b29eeaa205e4",
+    "rebootstub": "c1fcf98fed0d1556",
+    "emummc": "24d403d77735874e",
+    "Loader": "22c01b7199c1f3b6",
+    "NCM": "c12646bf6b700cad",
+    "ProcessManager": "6e8653b799f74728",
+    "sm": "ee774e73b6920a4f",
+    "boot": "6ac84c6740bb1e8b",
+    "spl": "7a4cf2d0e10ce696",
+    "ams_mitm": "4b292395a7951611"
+   },
+   "tag": "1.9.4"
+  },
+  {
+   "version": "1.9.5",
+   "firmware": "20.5.0",
+   "git": "de9b0200",
+   "parts": {
+    "warmboot": "654c5a4486a66505",
+    "tsec_keygen": "4c04434899d04a36",
+    "exosphere_fatal": "20ee452822a9bc28",
+    "exosphere": "a22ff83b285123d5",
+    "mesosphere": "479c68f489418d10",
+    "fusee": "72e1b29eeaa205e4",
+    "rebootstub": "c1fcf98fed0d1556",
+    "emummc": "24d403d77735874e",
+    "Loader": "3f9eca59c1a8785a",
+    "NCM": "0bd3ddd27c1c70dd",
+    "ProcessManager": "8b3ef495864f70d3",
+    "sm": "0a7b6b32e41a6bc6",
+    "boot": "9f53c7f1c90bd6ed",
+    "spl": "50dc453663cfab8c",
+    "ams_mitm": "ea9d361d0d25110c"
+   },
+   "tag": "1.9.5"
+  }
+ ],
+ "xenosphere": [
+  {
+   "tag": "1.10.0-prerelease",
+   "kernel": "38954f25d8bf9b33",
+   "loader": "0d90e3a99b19caaf",
+   "tinfoil": true,
+   "e40": false,
+   "zips": [
+    "1.10.0-prerelease-tinfoil"
+   ]
+  },
+  {
+   "tag": "1.10.0-prerelease",
+   "kernel": "46741186449330cf",
+   "loader": "e3ebb72f90f7fd85",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.10.0-prerelease"
+   ]
+  },
+  {
+   "tag": "1.10.1",
+   "kernel": "9f6b61b84a959521",
+   "loader": "670bfae50dc1584c",
+   "tinfoil": true,
+   "e40": false,
+   "zips": [
+    "1.10.1-tinfoil"
+   ]
+  },
+  {
+   "tag": "1.10.1",
+   "kernel": "6d1c4e0f128b8a76",
+   "loader": "01c4e84c848e2ee1",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.10.1"
+   ]
+  },
+  {
+   "tag": "1.10.2",
+   "kernel": "4319077538479298",
+   "loader": "3296f760bf578ce9",
+   "tinfoil": true,
+   "e40": false,
+   "zips": [
+    "1.10.2-hoc-1.1.0-tinfoil"
+   ]
+  },
+  {
+   "tag": "1.10.2",
+   "kernel": "b7df0e5fb1d07681",
+   "loader": "3296f760bf578ce9",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.10.2-hoc-1.1.0"
+   ]
+  },
+  {
+   "tag": "1.10.2",
+   "kernel": "b7df0e5fb1d07681",
+   "loader": "6959bca9bb8d090a",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.10.2"
+   ]
+  },
+  {
+   "tag": "1.11.0",
+   "kernel": "926f67f2746be972",
+   "loader": "20561c4da48e620d",
+   "tinfoil": true,
+   "e40": false,
+   "zips": [
+    "1.11.0-hoc-1.2.0-tinfoil"
+   ]
+  },
+  {
+   "tag": "1.11.0",
+   "kernel": "02e0f27f1abe73da",
+   "loader": "20561c4da48e620d",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.11.0-hoc-1.2.0"
+   ]
+  },
+  {
+   "tag": "1.11.0",
+   "kernel": "02e0f27f1abe73da",
+   "loader": "ba87ea2f115dd952",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.11.0"
+   ]
+  },
+  {
+   "tag": "1.11.1",
+   "kernel": "71de31a2572d03fb",
+   "loader": "7b7076fc33a48444",
+   "tinfoil": true,
+   "e40": false,
+   "zips": [
+    "1.11.1-hoc-2.4.1-tinfoil",
+    "1.11.1-tinfoil"
+   ]
+  },
+  {
+   "tag": "1.11.1",
+   "kernel": "9a189704557275af",
+   "loader": "4506177c32c118d0",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.11.1-hoc-2.4.1"
+   ]
+  },
+  {
+   "tag": "1.11.1",
+   "kernel": "9a189704557275af",
+   "loader": "7b7076fc33a48444",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.11.1"
+   ]
+  },
+  {
+   "tag": "1.11.2",
+   "kernel": "a9b877bfbbabe36e",
+   "loader": "68c04be17b760d64",
+   "tinfoil": false,
+   "e40": true,
+   "zips": [
+    "1.11.2-40mb"
+   ]
+  },
+  {
+   "tag": "1.11.2",
+   "kernel": "0233bd70c86ece39",
+   "loader": "68c04be17b760d64",
+   "tinfoil": true,
+   "e40": false,
+   "zips": [
+    "1.11.2-hoc-2.5.1-tinfoil",
+    "1.11.2-tinfoil"
+   ]
+  },
+  {
+   "tag": "1.11.2",
+   "kernel": "837030f2376853e2",
+   "loader": "68c04be17b760d64",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.11.2-hoc-2.5.1",
+    "1.11.2"
+   ]
+  },
+  {
+   "tag": "1.12.0",
+   "kernel": "439df64dcc439891",
+   "loader": "1ef8bbc87f225b36",
+   "tinfoil": true,
+   "e40": false,
+   "zips": [
+    "1.12.0-tinfoil"
+   ]
+  },
+  {
+   "tag": "1.12.0",
+   "kernel": "23fe59087d139eec",
+   "loader": "1ef8bbc87f225b36",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.12.0"
+   ]
+  },
+  {
+   "tag": "1.12.1",
+   "kernel": "1c431812bd3b784d",
+   "loader": "e7c7ac4a2eab0f85",
+   "tinfoil": true,
+   "e40": false,
+   "zips": [
+    "1.12.1-hoc-2.6.0-rel-tinfoil",
+    "1.12.1-tinfoil"
+   ]
+  },
+  {
+   "tag": "1.12.1",
+   "kernel": "cbfa1a6278629c4a",
+   "loader": "e7c7ac4a2eab0f85",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.12.1-hoc-2.6.0-rel",
+    "1.12.1"
+   ]
+  },
+  {
+   "tag": "1.12.2",
+   "kernel": "2332df6483881824",
+   "loader": "4727c081d0b8f1ed",
+   "tinfoil": false,
+   "e40": true,
+   "zips": [
+    "1.12.2-40mb",
+    "1.12.2-hoc-2.6.1-40mb"
+   ]
+  },
+  {
+   "tag": "1.12.2",
+   "kernel": "89558f2b5168c810",
+   "loader": "4727c081d0b8f1ed",
+   "tinfoil": true,
+   "e40": false,
+   "zips": [
+    "1.12.2-hoc-2.6.1-tinfoil",
+    "1.12.2-tinfoil"
+   ]
+  },
+  {
+   "tag": "1.12.2",
+   "kernel": "4fddff0bdd54596c",
+   "loader": "4727c081d0b8f1ed",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.12.2-hoc-2.6.1",
+    "1.12.2"
+   ]
+  },
+  {
+   "tag": "1.9.1",
+   "kernel": "19019c573ed905d7",
+   "loader": "4560bc07cca6234b",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.9.1"
+   ]
+  },
+  {
+   "tag": "1.9.2",
+   "kernel": "a912ce3081529e1a",
+   "loader": "1fafd9c5e3c4eaae",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.9.2"
+   ]
+  },
+  {
+   "tag": "1.9.3",
+   "kernel": "2fc5796a0f0bdd58",
+   "loader": "4f06044cf1bfb551",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.9.3"
+   ]
+  },
+  {
+   "tag": "1.9.4",
+   "kernel": "06f6f2fe617322df",
+   "loader": "a1949ed314c799a2",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.9.4"
+   ]
+  },
+  {
+   "tag": "1.9.5",
+   "kernel": "97a4982e84e6b96d",
+   "loader": "2ce2434d4896bf83",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.9.5"
+   ]
+  }
+ ],
+ "packs": [
+  {
+   "pack": "nexus",
+   "name": "Nexus NX3",
+   "nx": "NX3",
+   "version": "1.12.2",
+   "kernel": "a3f11c6cc3576883",
+   "loader": "5f187b24915fc84d"
+  }
+ ]
+}
