@@ -510,6 +510,17 @@
   },
   {
    "tag": "1.12.1",
+   "kernel": "5fa60631267559fe",
+   "loader": "e7c7ac4a2eab0f85",
+   "tinfoil": false,
+   "e40": true,
+   "zips": [
+    "1.12.1-40mb",
+    "1.12.1-hoc-2.6.0-rel-40mb"
+   ]
+  },
+  {
+   "tag": "1.12.1",
    "kernel": "1c431812bd3b784d",
    "loader": "e7c7ac4a2eab0f85",
    "tinfoil": true,

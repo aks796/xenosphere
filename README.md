@@ -46,7 +46,7 @@ firmware up to the one in the table):
 | Atmosphère | Firmware | Zips |
 | --- | --- | --- |
 | [1.12.2](https://github.com/aks796/xenosphere/releases/tag/1.12.2) | up to 23.5.0 | standard, Horizon-OC 2.6.1, standard + 40 MB, Horizon-OC 2.6.1 + 40 MB, standard + Tinfoil, Horizon-OC 2.6.1 + Tinfoil, Nexus NX3 (No-HOC), Nexus NX3 (Horizon-OC 2.6.1) |
-| [1.12.1](https://github.com/aks796/xenosphere/releases/tag/1.12.1) | up to 23.0.0 | standard, Horizon-OC 2.6.0-rel, standard + Tinfoil, Horizon-OC 2.6.0-rel + Tinfoil |
+| [1.12.1](https://github.com/aks796/xenosphere/releases/tag/1.12.1) | up to 23.0.0 | standard, Horizon-OC 2.6.0-rel, standard + 40 MB, Horizon-OC 2.6.0-rel + 40 MB, standard + Tinfoil, Horizon-OC 2.6.0-rel + Tinfoil |
 | [1.12.0](https://github.com/aks796/xenosphere/releases/tag/1.12.0) | up to 23.0.0 | standard, standard + Tinfoil |
 | [1.11.2](https://github.com/aks796/xenosphere/releases/tag/1.11.2) | up to 22.5.0 | standard, Horizon-OC 2.5.1, standard + 40 MB, standard + Tinfoil, Horizon-OC 2.5.1 + Tinfoil |
 | [1.11.1](https://github.com/aks796/xenosphere/releases/tag/1.11.1) | up to 22.1.0 | standard, Horizon-OC 2.4.1, standard + Tinfoil, Horizon-OC 2.4.1 + Tinfoil |

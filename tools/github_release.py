@@ -34,7 +34,8 @@ CHANGES = {
               '**Known issue:** the earlier Horizon-OC zip didn\'t boot on at least one Erista (V1) Switch on firmware 23.5.0 (a green screen); '
               'it may have come from that development code, and the new one hasn\'t been tried on Erista yet. '
               'Vista doesn\'t need Horizon-OC: `xenosphere-1.12.2.zip` is enough.\n\n',
-    '1.12.1': _THREAD + _STANDARD,
+    '1.12.1': '**New (December 3, 2026):** `-40mb` zips, for setups whose own kernel gave sysmodules 40 MB on emuMMC '
+              '(UltraNX, Memory Kit\'s stripped kernel, Atmosphère+) on firmware older than 23.0.0: see below.\n\n' + _THREAD + _STANDARD,
     '1.12.0': _THREAD,
     '1.11.2': _hoc_fix('2.5.1') + _STANDARD + _E40,
     '1.11.1': _STANDARD,
