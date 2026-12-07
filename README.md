@@ -63,6 +63,8 @@ firmware up to the one in the table):
 | [1.9.1](https://github.com/aks796/xenosphere/releases/tag/1.9.1) | up to 20.1.0 | standard |
 <!-- /releases -->
 
+What changed in each version, and when: [CHANGELOG.md](CHANGELOG.md).
+
 Each release has some of these zips:
 
 | Zip | For |
