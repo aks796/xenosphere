@@ -23,9 +23,11 @@ or without Horizon-OC's overclocking loader.
 2. Download the Xenosphere for that version: the
    [web page](https://aks796.github.io/xenosphere/) picks it, or see the table
    below.
-3. Copy the zip's `atmosphere` folder onto the SD card, merging it with the one
-   there, and restart the Switch. Copy with a card reader or Hekate's USB mode,
-   not DBI (see [Installing](#installing)).
+3. Copy what's in the zip's `atmosphere` folder into the SD card's `atmosphere`
+   folder, replacing the files with the same names, and restart the Switch.
+   **Never replace or delete the SD card's `atmosphere` folder itself**: your
+   settings, mods and sysmodules are in it. Copy with a card reader or Hekate's
+   USB mode, not DBI (see [Installing](#installing)).
 
 ## Which one do I need?
 
@@ -81,8 +83,12 @@ Each release has some of these zips:
 2. Back up: make a folder `xenosphere-backup` at the root of the SD card and copy
    your `atmosphere/package3` into it, with `atmosphere/mesosphere.bin` and
    `atmosphere/kips/hoc.kip` if you have them (nothing loads from that folder).
-   Then copy the zip's `atmosphere` folder onto the SD card, merging it with the
-   one there. To go back, copy them back, and delete `atmosphere/mesosphere.bin`
+   Then copy what's in the zip's `atmosphere` folder into the SD card's
+   `atmosphere` folder, each file to the same place, replacing the files with
+   the same names. Never replace or delete the SD card's `atmosphere` folder
+   itself: your settings, mods and sysmodules are in it, and on a Mac, Finder's
+   *Replace* on a folder deletes everything in it, so drag the files, not the
+   folders. To go back, copy them back, and delete `atmosphere/mesosphere.bin`
    if you had none before: Fusée would still load Xenosphere's kernel from it.
 3. Eject the card on the PC, then restart the Switch.
 
