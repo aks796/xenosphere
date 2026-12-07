@@ -28,6 +28,8 @@ or without Horizon-OC's overclocking loader.
    **Never replace or delete the SD card's `atmosphere` folder itself**: your
    settings, mods and sysmodules are in it. Copy with a card reader or Hekate's
    USB mode, not DBI (see [Installing](#installing)).
+4. Setting up Vista? Its [setup guide](https://aks796.github.io/vista/) goes on
+   from here.
 
 ## Which one do I need?
 

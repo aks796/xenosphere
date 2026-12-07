@@ -383,6 +383,7 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: cente
         <h3 class="install" data-t="installTitle">Install it</h3>
         <ul class="checklist" id="checklist"></ul>
         <p class="progress" id="progress" aria-live="polite"></p>
+        <p class="sub" id="vistaGuide"></p>
         <p class="notice" id="afterUpdate"></p>
         <p class="sub" id="restore"></p>
       </div>
@@ -416,6 +417,7 @@ const mb = n => n ? (n / 1048576).toFixed(1) + " MB" : "";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const REL = `<a href="https://github.com/${REPO}/releases">`;
 const DISC = `<a href="${DISCORD}">`;
+const GUIDE = '<a href="https://aks796.github.io/vista/">';
 const NXREL = '<a href="https://github.com/TR4UNEXUS/Nexus-USB-HATS/releases">';
 const nxLines = hoc => `<span class="lines"><code>kernel=atmosphere/mesosphere.bin</code>${hoc ? "" : "<code>kip1=atmosphere/kips/xenosphere-loader.kip</code>"}</span>`;
 
@@ -568,6 +570,7 @@ const MSG = {
     stepOf: (n, t) => `Question ${n} of ${t}`, reviewStep: "Review", doneStep: "Your file", change: "Change",
     rVersion: "Atmosphère version", r_pack: "Atmosphère you run", r_nx: "Nexus pack", r_hoc: "Horizon-OC", r_tin: "Tinfoil", r_e40: "40 MB on emuMMC", r_mmc: "emuMMC or sysMMC", r_boot: "Starts with",
     allDone: "All done. Enjoy your games!",
+    vistaGuide: `Setting up Vista? Its ${GUIDE}setup guide</a> goes on from here.`,
     afterUpdate: "After every update of Atmosphère or your pack, come back here: the update puts the official <code>package3</code> back, and Vista says Xenosphere is missing.",
     nxThis: n => `<strong>Nexus ${n}</strong><small>Its zip was named Nexus-${n}-…</small>`,
     nxFor: (n, a) => `Nexus ${n} (Atmosphère ${a})`,
@@ -645,6 +648,7 @@ const MSG = {
     stepOf: (n, t) => `Pregunta ${n} de ${t}`, reviewStep: "Revisión", doneStep: "Tu archivo", change: "Cambiar",
     rVersion: "Versión de Atmosphère", r_pack: "Atmosphère que usas", r_nx: "Pack de Nexus", r_hoc: "Horizon-OC", r_tin: "Tinfoil", r_e40: "40 MB en emuMMC", r_mmc: "emuMMC o sysMMC", r_boot: "Inicias con",
     allDone: "Listo. ¡A jugar!",
+    vistaGuide: `¿Vas a instalar Vista? Su ${GUIDE}guía de instalación</a> (en inglés) sigue desde aquí.`,
     afterUpdate: "Después de cada actualización de Atmosphère o de tu pack, vuelve aquí: la actualización vuelve a poner el <code>package3</code> oficial, y Vista dice que falta Xenosphere.",
     nxThis: n => `<strong>Nexus ${n}</strong><small>Su zip se llamaba Nexus-${n}-…</small>`,
     nxFor: (n, a) => `Nexus ${n} (Atmosphère ${a})`,
@@ -722,6 +726,7 @@ const MSG = {
     stepOf: (n, t) => `Pergunta ${n} de ${t}`, reviewStep: "Revisão", doneStep: "Seu arquivo", change: "Mudar",
     rVersion: "Versão do Atmosphère", r_pack: "Atmosphère que você usa", r_nx: "Pack do Nexus", r_hoc: "Horizon-OC", r_tin: "Tinfoil", r_e40: "40 MB no emuMMC", r_mmc: "emuMMC ou sysMMC", r_boot: "Inicia com",
     allDone: "Tudo pronto. Bom jogo!",
+    vistaGuide: `Vai instalar o Vista? O ${GUIDE}guia de instalação</a> dele (em inglês) continua daqui.`,
     afterUpdate: "Depois de cada atualização do Atmosphère ou do seu pack, volte aqui: a atualização coloca o <code>package3</code> oficial de volta, e o Vista diz que o Xenosphere está faltando.",
     nxThis: n => `<strong>Nexus ${n}</strong><small>O zip dele se chamava Nexus-${n}-…</small>`,
     nxFor: (n, a) => `Nexus ${n} (Atmosphère ${a})`,
@@ -1102,6 +1107,7 @@ function renderChecklist(r, p) {
     `<li><label><input type="checkbox" data-c="${id}"${st.checks.has(id) ? " checked" : ""}><span><b>${i + 1}.</b> ${text}</span></label></li>`).join("");
   checklistIds = items.map(([id]) => id);
   renderProgress();
+  $("vistaGuide").innerHTML = m("vistaGuide");
   $("afterUpdate").innerHTML = m("afterUpdate");
   $("restore").innerHTML = m("restore");
 }
@@ -1113,6 +1119,7 @@ function renderNexusChecklist(r, p) {
     `<li><label><input type="checkbox" data-c="${id}"${st.checks.has(id) ? " checked" : ""}><span><b>${i + 1}.</b> ${text}</span></label></li>`).join("");
   checklistIds = items.map(([id]) => id);
   renderProgress();
+  $("vistaGuide").innerHTML = m("vistaGuide");
   $("afterUpdate").innerHTML = m("afterUpdateNexus", esc(p.nexus));
   $("restore").innerHTML = m("restoreNexus", p.hocKip);
 }

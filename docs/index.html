@@ -319,6 +319,7 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: cente
         <h3 class="install" data-t="installTitle">Install it</h3>
         <ul class="checklist" id="checklist"></ul>
         <p class="progress" id="progress" aria-live="polite"></p>
+        <p class="sub" id="vistaGuide"></p>
         <p class="notice" id="afterUpdate"></p>
         <p class="sub" id="restore"></p>
       </div>
@@ -331,7 +332,7 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: cente
     <p data-t="whatText">Xenosphere is Atmosphère's own release with its kernel and Loader rebuilt for <a href="https://github.com/aks796/Vista">Vista</a> (PS Vita), a 3DS port in progress, <a href="https://github.com/autorunhq/autorun">Autorun</a> (Windows) and the <a href="https://github.com/aks796/android32">android32</a> ports. Each change applies only to the programs it names: the system and every other program run exactly as on the official release. Its source and build scripts are on <a href="https://github.com/aks796/xenosphere">GitHub</a>.</p>
   </section>
 
-  <footer data-t="footer">Made by <a href="https://github.com/aks796">aks796</a>, who brought native 32-bit software to the Switch. Free, and supported on <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>Xenosphere is made from <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) and is not an Atmosphère release. Built 2026-12-06.</footer>
+  <footer data-t="footer">Made by <a href="https://github.com/aks796">aks796</a>, who brought native 32-bit software to the Switch. Free, and supported on <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>Xenosphere is made from <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) and is not an Atmosphère release. Built 2026-12-07.</footer>
 </main>
 
 <script>
@@ -879,6 +880,7 @@ const mb = n => n ? (n / 1048576).toFixed(1) + " MB" : "";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const REL = `<a href="https://github.com/${REPO}/releases">`;
 const DISC = `<a href="${DISCORD}">`;
+const GUIDE = '<a href="https://aks796.github.io/vista/">';
 const NXREL = '<a href="https://github.com/TR4UNEXUS/Nexus-USB-HATS/releases">';
 const nxLines = hoc => `<span class="lines"><code>kernel=atmosphere/mesosphere.bin</code>${hoc ? "" : "<code>kip1=atmosphere/kips/xenosphere-loader.kip</code>"}</span>`;
 
@@ -934,7 +936,7 @@ const TEXT = {
     dropTitle: "Suelta package3 aquí", dropOr: "o haz clic para elegirlo",
     private: "El archivo no sale de tu ordenador: esta página lo lee en tu navegador y no lo envía a ningún sitio.",
     whatText: 'Xenosphere es la versión oficial de Atmosphère con su kernel y su Loader recompilados para <a href="https://github.com/aks796/Vista">Vista</a> (PS Vita), un port de 3DS en desarrollo, <a href="https://github.com/autorunhq/autorun">Autorun</a> (Windows) y los ports de <a href="https://github.com/aks796/android32">android32</a>. Cada cambio afecta solo a los programas que nombra: el sistema y todos los demás programas funcionan exactamente igual que con la versión oficial. El código fuente y los scripts para compilarlo están en <a href="https://github.com/aks796/xenosphere">GitHub</a>.',
-    footer: 'Hecho por <a href="https://github.com/aks796">aks796</a>, que trajo el software nativo de 32 bits a la Switch. Gratis, con apoyo en <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>Xenosphere está hecho a partir de <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) y no es una versión de Atmosphère. Compilado el 2026-12-06.',
+    footer: 'Hecho por <a href="https://github.com/aks796">aks796</a>, que trajo el software nativo de 32 bits a la Switch. Gratis, con apoyo en <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>Xenosphere está hecho a partir de <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) y no es una versión de Atmosphère. Compilado el 2026-12-07.',
   },
   pt: {
     tagline: "Atmosphère ampliado: para software de PS Vita, 3DS, Windows e Android no Switch.",
@@ -983,7 +985,7 @@ const TEXT = {
     dropTitle: "Solte o package3 aqui", dropOr: "ou clique para escolher",
     private: "O arquivo não sai do seu computador: esta página o lê no seu navegador e não o envia para lugar nenhum.",
     whatText: 'O Xenosphere é a versão oficial do Atmosphère com o kernel e o Loader recompilados para o <a href="https://github.com/aks796/Vista">Vista</a> (PS Vita), um port de 3DS em andamento, o <a href="https://github.com/autorunhq/autorun">Autorun</a> (Windows) e os ports do <a href="https://github.com/aks796/android32">android32</a>. Cada mudança vale só para os programas que ela cita: o sistema e todos os outros programas rodam exatamente como na versão oficial. O código-fonte e os scripts de build estão no <a href="https://github.com/aks796/xenosphere">GitHub</a>.',
-    footer: 'Feito por <a href="https://github.com/aks796">aks796</a>, que trouxe software nativo de 32 bits para o Switch. Gratuito, com apoio pelo <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>O Xenosphere é feito a partir do <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) e não é uma versão do Atmosphère. Compilado em 2026-12-06.',
+    footer: 'Feito por <a href="https://github.com/aks796">aks796</a>, que trouxe software nativo de 32 bits para o Switch. Gratuito, com apoio pelo <a href="https://ko-fi.com/aks796">Ko-fi</a>.<br>O Xenosphere é feito a partir do <a href="https://github.com/Atmosphere-NX/Atmosphere">Atmosphère</a> (GPL-2.0) e não é uma versão do Atmosphère. Compilado em 2026-12-07.',
   },
 };
 const MSG = {
@@ -1031,6 +1033,7 @@ const MSG = {
     stepOf: (n, t) => `Question ${n} of ${t}`, reviewStep: "Review", doneStep: "Your file", change: "Change",
     rVersion: "Atmosphère version", r_pack: "Atmosphère you run", r_nx: "Nexus pack", r_hoc: "Horizon-OC", r_tin: "Tinfoil", r_e40: "40 MB on emuMMC", r_mmc: "emuMMC or sysMMC", r_boot: "Starts with",
     allDone: "All done. Enjoy your games!",
+    vistaGuide: `Setting up Vista? Its ${GUIDE}setup guide</a> goes on from here.`,
     afterUpdate: "After every update of Atmosphère or your pack, come back here: the update puts the official <code>package3</code> back, and Vista says Xenosphere is missing.",
     nxThis: n => `<strong>Nexus ${n}</strong><small>Its zip was named Nexus-${n}-…</small>`,
     nxFor: (n, a) => `Nexus ${n} (Atmosphère ${a})`,
@@ -1108,6 +1111,7 @@ const MSG = {
     stepOf: (n, t) => `Pregunta ${n} de ${t}`, reviewStep: "Revisión", doneStep: "Tu archivo", change: "Cambiar",
     rVersion: "Versión de Atmosphère", r_pack: "Atmosphère que usas", r_nx: "Pack de Nexus", r_hoc: "Horizon-OC", r_tin: "Tinfoil", r_e40: "40 MB en emuMMC", r_mmc: "emuMMC o sysMMC", r_boot: "Inicias con",
     allDone: "Listo. ¡A jugar!",
+    vistaGuide: `¿Vas a instalar Vista? Su ${GUIDE}guía de instalación</a> (en inglés) sigue desde aquí.`,
     afterUpdate: "Después de cada actualización de Atmosphère o de tu pack, vuelve aquí: la actualización vuelve a poner el <code>package3</code> oficial, y Vista dice que falta Xenosphere.",
     nxThis: n => `<strong>Nexus ${n}</strong><small>Su zip se llamaba Nexus-${n}-…</small>`,
     nxFor: (n, a) => `Nexus ${n} (Atmosphère ${a})`,
@@ -1185,6 +1189,7 @@ const MSG = {
     stepOf: (n, t) => `Pergunta ${n} de ${t}`, reviewStep: "Revisão", doneStep: "Seu arquivo", change: "Mudar",
     rVersion: "Versão do Atmosphère", r_pack: "Atmosphère que você usa", r_nx: "Pack do Nexus", r_hoc: "Horizon-OC", r_tin: "Tinfoil", r_e40: "40 MB no emuMMC", r_mmc: "emuMMC ou sysMMC", r_boot: "Inicia com",
     allDone: "Tudo pronto. Bom jogo!",
+    vistaGuide: `Vai instalar o Vista? O ${GUIDE}guia de instalação</a> dele (em inglês) continua daqui.`,
     afterUpdate: "Depois de cada atualização do Atmosphère ou do seu pack, volte aqui: a atualização coloca o <code>package3</code> oficial de volta, e o Vista diz que o Xenosphere está faltando.",
     nxThis: n => `<strong>Nexus ${n}</strong><small>O zip dele se chamava Nexus-${n}-…</small>`,
     nxFor: (n, a) => `Nexus ${n} (Atmosphère ${a})`,
@@ -1565,6 +1570,7 @@ function renderChecklist(r, p) {
     `<li><label><input type="checkbox" data-c="${id}"${st.checks.has(id) ? " checked" : ""}><span><b>${i + 1}.</b> ${text}</span></label></li>`).join("");
   checklistIds = items.map(([id]) => id);
   renderProgress();
+  $("vistaGuide").innerHTML = m("vistaGuide");
   $("afterUpdate").innerHTML = m("afterUpdate");
   $("restore").innerHTML = m("restore");
 }
@@ -1576,6 +1582,7 @@ function renderNexusChecklist(r, p) {
     `<li><label><input type="checkbox" data-c="${id}"${st.checks.has(id) ? " checked" : ""}><span><b>${i + 1}.</b> ${text}</span></label></li>`).join("");
   checklistIds = items.map(([id]) => id);
   renderProgress();
+  $("vistaGuide").innerHTML = m("vistaGuide");
   $("afterUpdate").innerHTML = m("afterUpdateNexus", esc(p.nexus));
   $("restore").innerHTML = m("restoreNexus", p.hocKip);
 }
