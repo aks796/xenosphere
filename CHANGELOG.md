@@ -5,6 +5,14 @@ from. When something is fixed, the release's zips are rebuilt in place, so the
 dates below say when each change went up. If your zip is older than a fix,
 download the release again and install it the same way.
 
+## 1.12.3 (firmware up to 23.6.0)
+
+### December 11, 2026
+
+- First release: the same changes as 1.12.2, on Atmosphère 1.12.3, which adds
+  firmware 23.6.0. Standard, `-40mb` and Tinfoil zips. No Horizon-OC zip yet:
+  Horizon-OC has no release for Atmosphère 1.12.3.
+
 ## 1.12.2 (firmware up to 23.5.0)
 
 ### December 1, 2026

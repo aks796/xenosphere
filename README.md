@@ -11,7 +11,7 @@ Windows and Android software needs to run natively on the Switch, for
 programs it names: the system and every other program run exactly as on the
 official release, and the rest of `package3` is the official one byte for byte.
 
-There is one Xenosphere for each Atmosphère release from 1.9.1 to 1.12.2, with
+There is one Xenosphere for each Atmosphère release from 1.9.1 to 1.12.3, with
 or without Horizon-OC's overclocking loader.
 
 **Status:** pre-release. Used on hardware so far: Atmosphère 1.12.2, with Vista.
@@ -49,6 +49,7 @@ firmware up to the one in the table):
 <!-- releases: tools/make_site.py -->
 | Atmosphère | Firmware | Zips |
 | --- | --- | --- |
+| [1.12.3](https://github.com/aks796/xenosphere/releases/tag/1.12.3) | up to 23.6.0 | standard, standard + 40 MB, standard + Tinfoil |
 | [1.12.2](https://github.com/aks796/xenosphere/releases/tag/1.12.2) | up to 23.5.0 | standard, Horizon-OC 2.6.1, standard + 40 MB, Horizon-OC 2.6.1 + 40 MB, standard + Tinfoil, Horizon-OC 2.6.1 + Tinfoil, Nexus NX3 (No-HOC), Nexus NX3 (Horizon-OC 2.6.1) |
 | [1.12.1](https://github.com/aks796/xenosphere/releases/tag/1.12.1) | up to 23.0.0 | standard, Horizon-OC 2.6.0-rel, standard + 40 MB, Horizon-OC 2.6.0-rel + 40 MB, standard + Tinfoil, Horizon-OC 2.6.0-rel + Tinfoil |
 | [1.12.0](https://github.com/aks796/xenosphere/releases/tag/1.12.0) | up to 23.0.0 | standard, standard + Tinfoil |
@@ -132,7 +133,7 @@ several sysmodules, Atmosphère then stops at boot (error 2001-0132 in `am` or
 1, 2026).
 
 Memory for custom sysmodules is as on the official release of each version (for
-example, Atmosphère 1.12.1 and 1.12.2 give them 40 MB on firmware 23.0.0 and
+example, Atmosphère 1.12.1 to 1.12.3 give them 40 MB on firmware 23.0.0 and
 newer and 7 MB on 21.x-22.x): no Xenosphere change touches it.
 
 ### 40 MB on emuMMC
@@ -158,9 +159,9 @@ since 1.10.0. The 1.9.x releases need nothing and have no Tinfoil zip.
 The `-hoc` zips build [Horizon-OC](https://github.com/Horizon-OC/Horizon-OC)'s Loader from its own source, with the same
 Loader changes, for the Atmosphère release it was made for:
 
-| Atmosphère | 1.12.2 | 1.12.1 | 1.11.2 | 1.11.1 | 1.11.0 | 1.10.2 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Horizon-OC | 2.6.1 | 2.6.0-rel | 2.5.1 | 2.4.1 | 1.2.0 | 1.1.0 |
+| Atmosphère | 1.12.3 | 1.12.2 | 1.12.1 | 1.11.2 | 1.11.1 | 1.11.0 | 1.10.2 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Horizon-OC | not yet | 2.6.1 | 2.6.0-rel | 2.5.1 | 2.4.1 | 1.2.0 | 1.1.0 |
 
 Horizon-OC's first release is from January 2026, so 1.9.1-1.10.1 have none,
 and it skipped 1.12.0. sys-clk needs no change and works with every build, up

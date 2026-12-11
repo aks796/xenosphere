@@ -209,6 +209,29 @@
    "tag": "1.12.2"
   },
   {
+   "version": "1.12.3",
+   "firmware": "23.6.0",
+   "git": "48d32d17",
+   "parts": {
+    "warmboot": "f0272d8f4c0ad140",
+    "tsec_keygen": "4c04434899d04a36",
+    "exosphere_fatal": "512fc2b1f4cbcd58",
+    "exosphere": "9709fa45ec24b6fb",
+    "mesosphere": "b9fbc513d60595ba",
+    "fusee": "db98505aa13e53f8",
+    "rebootstub": "6cd5b1ae36b0fedd",
+    "emummc": "8c59b15d8024d89d",
+    "Loader": "d7f03c36014579a7",
+    "NCM": "3a5cc82a33bbc0fa",
+    "ProcessManager": "0a32c9ae4785333f",
+    "sm": "4fc61cd5ee1d1ab1",
+    "boot": "d8a8bb04ee25ff85",
+    "spl": "2c74f73cc590ad4a",
+    "ams_mitm": "b05f7d4846819ba0"
+   },
+   "tag": "1.12.3"
+  },
+  {
    "version": "1.9.1",
    "firmware": "20.1.0",
    "git": "b11850b3",
@@ -572,6 +595,36 @@
    "zips": [
     "1.12.2-hoc-2.6.1",
     "1.12.2"
+   ]
+  },
+  {
+   "tag": "1.12.3",
+   "kernel": "c30a37404f888b96",
+   "loader": "0a512251bb150be2",
+   "tinfoil": false,
+   "e40": true,
+   "zips": [
+    "1.12.3-40mb"
+   ]
+  },
+  {
+   "tag": "1.12.3",
+   "kernel": "ef2a003c9d14aa1b",
+   "loader": "0a512251bb150be2",
+   "tinfoil": true,
+   "e40": false,
+   "zips": [
+    "1.12.3-tinfoil"
+   ]
+  },
+  {
+   "tag": "1.12.3",
+   "kernel": "14a1b0e9559ba100",
+   "loader": "0a512251bb150be2",
+   "tinfoil": false,
+   "e40": false,
+   "zips": [
+    "1.12.3"
    ]
   },
   {

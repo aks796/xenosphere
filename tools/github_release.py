@@ -18,13 +18,14 @@ import glob, hashlib, json, os, re, subprocess, sys
 FW = {'1.9.1': '20.1.0', '1.9.2': '20.2.0', '1.9.3': '20.3.0', '1.9.4': '20.4.0', '1.9.5': '20.5.0',
       '1.10.0-prerelease': '21.0.0', '1.10.1': '21.1.0', '1.10.2': '21.2.0',
       '1.11.0': '22.0.0', '1.11.1': '22.1.0', '1.11.2': '22.5.0',
-      '1.12.0': '23.0.0', '1.12.1': '23.0.0', '1.12.2': '23.5.0'}
+      '1.12.0': '23.0.0', '1.12.1': '23.0.0', '1.12.2': '23.5.0', '1.12.3': '23.6.0'}
 # Used on hardware so far (the notes say so; the rest say they are not tested yet).
 HW_USED = {'1.12.2': 'Used on hardware with Vista.'}
 # What's new: the release's latest changes, short (CHANGELOG.md has every change, with dates).
 _BOOT = 'Fixed a boot error (2001-0132 in `am` or `hid`) on some setups, such as firmware 22.x with several sysmodules'
 _HOC = 'Fixed Horizon-OC not applying overclock or undervolt settings'
 WHATS_NEW = {
+    '1.12.3': ['Built on Atmosphère 1.12.3, which adds firmware 23.6.0', 'The same changes as 1.12.2: standard, `-40mb` and Tinfoil zips'],
     '1.12.2': [_BOOT, _HOC, 'New zips: standard (without Horizon-OC), `-40mb`, and Nexus USB HATS NX3'],
     '1.12.1': ['New `-40mb` zips (December 3)', _BOOT, 'New standard zip, without Horizon-OC'],
     '1.12.0': [_BOOT],
@@ -42,7 +43,8 @@ KNOWN = {
     '1.12.2': ('**Known issue:** the old Horizon-OC zip gave one Erista (V1) Switch a green screen on firmware 23.5.0; '
                'the new one hasn\'t been tried on Erista yet. Vista doesn\'t need Horizon-OC.'),
 }
-NO_HOC = {'1.12.0': 'Horizon-OC skipped Atmosphère 1.12.0 (it went from 2.5.1, for 1.11.2, to 2.6.0-rel, for 1.12.1).'}
+NO_HOC = {'1.12.3': 'Horizon-OC has no release for Atmosphère 1.12.3 yet.',
+          '1.12.0': 'Horizon-OC skipped Atmosphère 1.12.0 (it went from 2.5.1, for 1.11.2, to 2.6.0-rel, for 1.12.1).'}
 ZIP = re.compile(r'xenosphere-(?P<v>\d+\.\d+\.\d+(?:-prerelease)?)(?:-nexus-(?P<nx>nx\d+))?(?:-hoc-(?P<hoc>[\w.\-]+?))?(?P<e40>-40mb)?(?P<tin>-tinfoil)?\.zip')
 CHANGELOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'CHANGELOG.md')
 CHANGELOG_URL = 'https://github.com/aks796/xenosphere/blob/main/CHANGELOG.md'
@@ -208,7 +210,8 @@ for v in FW:
     if '--dry' in sys.argv:
         print(v, zips)
         continue
-    if '--update' in sys.argv:
+    exists = subprocess.run(['gh', 'release', 'view', v, '--repo', 'aks796/xenosphere'], capture_output=True).returncode == 0
+    if '--update' in sys.argv and exists:
         assets = json.loads(subprocess.run(['gh', 'api', f'repos/aks796/xenosphere/releases/tags/{v}'],
                                            capture_output=True, text=True, check=True).stdout)['assets']
         have = {a['name']: (a.get('digest') or '').removeprefix('sha256:') for a in assets}
