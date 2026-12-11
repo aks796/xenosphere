@@ -253,6 +253,7 @@ footer { margin-top: 36px; color: var(--dim); font-size: 13px; text-align: cente
       <div class="choices">
         <button type="button" data-v="official" data-t="optOfficial"><strong>Official Atmosphère</strong><small>From Atmosphère's own release</small></button>
         <button type="button" data-v="hats" data-t="optHats"><strong>A pack with official Atmosphère</strong><small>HATS and other packs that keep Atmosphère as it is</small></button>
+        <button type="button" data-v="kefir" data-t="optKefir"><strong>Kefir</strong><small>Kefir's own Atmosphère</small></button>
         <button type="button" data-v="nexus" data-t="optNexus"><strong>Nexus USB HATS</strong><small>Nexus's own Atmosphère, with games on a USB drive</small></button>
         <button type="button" data-v="ultra" data-t="optUltra"><strong>UltraNX</strong><small>Its version line says Ultra instead of AMS</small></button>
         <button type="button" data-v="other" data-t="optOther"><strong>Another pack, or not sure</strong><small>Its version line still says AMS</small></button>
@@ -951,6 +952,7 @@ const TEXT = {
     nxHint: "Lo dice el zip que instalaste, como <em>Nexus-NX3-Standard-HOC.zip</em>.",
     optNxOther: "<strong>Otro, o no estoy seguro</strong><small>Un pack más antiguo, o uno más nuevo</small>",
     optUltra: "<strong>UltraNX</strong><small>Su línea de versión dice Ultra en vez de AMS</small>",
+    optKefir: "<strong>Kefir</strong><small>El Atmosphère propio de Kefir</small>",
     optOther: "<strong>Otro pack, o no estoy seguro</strong><small>Su línea de versión sigue diciendo AMS</small>",
     qHoc: "¿Haces overclock con Horizon-OC?",
     optHocNo: "<strong>No</strong><small>Vista no lo necesita</small>",
@@ -1000,6 +1002,7 @@ const TEXT = {
     nxHint: "O zip que você instalou diz, como <em>Nexus-NX3-Standard-HOC.zip</em>.",
     optNxOther: "<strong>Outro, ou não tenho certeza</strong><small>Um pack mais antigo, ou um mais novo</small>",
     optUltra: "<strong>UltraNX</strong><small>A linha de versão diz Ultra em vez de AMS</small>",
+    optKefir: "<strong>Kefir</strong><small>O Atmosphère próprio do Kefir</small>",
     optOther: "<strong>Outro pack, ou não tenho certeza</strong><small>A linha de versão ainda diz AMS</small>",
     qHoc: "Você faz overclock com o Horizon-OC?",
     optHocNo: "<strong>Não</strong><small>O Vista não precisa dele</small>",
@@ -1074,6 +1077,12 @@ const MSG = {
     allDone: "All done. Enjoy your games!",
     vistaGuide: `Setting up Vista? Its ${GUIDE}setup guide</a> goes on from here.`,
     afterUpdate: "After every update of Atmosphère or your pack, come back here: the update puts the official <code>package3</code> back, and Vista says Xenosphere is missing.",
+    packTitle: n => `${n} has Xenosphere built in`,
+    kefirText: "Kefir 943 and newer come with Xenosphere's changes, so there's nothing to install from here. On an older Kefir, update it to its latest release.",
+    nexusText: "Nexus NX4 has two Xenosphere editions: <strong>Nexus-themed HOC + Xenosphere</strong>, and the same with CardsNX. Install one with Nexus's installer, then start Vista from <strong>Hekate › Launch › CFW (emuMMC)</strong>. Nexus's other editions don't include Xenosphere.",
+    packFw: (n, max, fw) => `${n} supports firmware up to ${max}. For firmware ${fw}, wait for a ${n} release that supports it.`,
+    packDont: n => `Don't copy a Xenosphere zip over ${n}: it replaces ${n}'s own package3.`,
+    kefirLink: "Kefir's latest release", nexusLink: "Nexus NX4's release",
     nxThis: n => `<strong>Nexus ${n}</strong><small>Its zip was named Nexus-${n}-…</small>`,
     nxFor: (n, a) => `Nexus ${n} (Atmosphère ${a})`,
     noNexus: (a, list) => `There's no Xenosphere for a Nexus pack on Atmosphère ${a}.` + (list ? ` There is one for ${list}: update Nexus with ${NXREL}its installer</a>, then come back.` : ""),
@@ -1152,6 +1161,12 @@ const MSG = {
     allDone: "Listo. ¡A jugar!",
     vistaGuide: `¿Vas a instalar Vista? Su ${GUIDE}guía de instalación</a> (en inglés) sigue desde aquí.`,
     afterUpdate: "Después de cada actualización de Atmosphère o de tu pack, vuelve aquí: la actualización vuelve a poner el <code>package3</code> oficial, y Vista dice que falta Xenosphere.",
+    packTitle: n => `${n} ya trae Xenosphere`,
+    kefirText: "Kefir 943 y posteriores ya traen los cambios de Xenosphere, así que no hay nada que instalar desde aquí. Si tu Kefir es más antiguo, actualízalo a su última versión.",
+    nexusText: "Nexus NX4 tiene dos ediciones con Xenosphere: <strong>Nexus-themed HOC + Xenosphere</strong>, y la misma con CardsNX. Instala una con el instalador de Nexus y abre Vista desde <strong>Hekate › Launch › CFW (emuMMC)</strong>. Las otras ediciones de Nexus no traen Xenosphere.",
+    packFw: (n, max, fw) => `${n} funciona con el firmware hasta ${max}. Para el firmware ${fw}, espera a una versión de ${n} que lo admita.`,
+    packDont: n => `No copies un zip de Xenosphere encima de ${n}: reemplaza el package3 propio de ${n}.`,
+    kefirLink: "La última versión de Kefir", nexusLink: "La versión NX4 de Nexus",
     nxThis: n => `<strong>Nexus ${n}</strong><small>Su zip se llamaba Nexus-${n}-…</small>`,
     nxFor: (n, a) => `Nexus ${n} (Atmosphère ${a})`,
     noNexus: (a, list) => `No hay Xenosphere para un pack de Nexus con Atmosphère ${a}.` + (list ? ` Hay uno para ${list}: actualiza Nexus con ${NXREL}su instalador</a> y vuelve aquí.` : ""),
@@ -1230,6 +1245,12 @@ const MSG = {
     allDone: "Tudo pronto. Bom jogo!",
     vistaGuide: `Vai instalar o Vista? O ${GUIDE}guia de instalação</a> dele (em inglês) continua daqui.`,
     afterUpdate: "Depois de cada atualização do Atmosphère ou do seu pack, volte aqui: a atualização coloca o <code>package3</code> oficial de volta, e o Vista diz que o Xenosphere está faltando.",
+    packTitle: n => `O ${n} já vem com o Xenosphere`,
+    kefirText: "O Kefir 943 e mais novos já vêm com as mudanças do Xenosphere, então não há nada para instalar daqui. Se o seu Kefir for mais antigo, atualize para a última versão.",
+    nexusText: "O Nexus NX4 tem duas edições com o Xenosphere: <strong>Nexus-themed HOC + Xenosphere</strong>, e a mesma com CardsNX. Instale uma com o instalador do Nexus e abra o Vista em <strong>Hekate › Launch › CFW (emuMMC)</strong>. As outras edições do Nexus não trazem o Xenosphere.",
+    packFw: (n, max, fw) => `O ${n} funciona com o firmware até ${max}. Para o firmware ${fw}, espere uma versão do ${n} que o suporte.`,
+    packDont: n => `Não copie um zip do Xenosphere por cima do ${n}: ele substitui o package3 próprio do ${n}.`,
+    kefirLink: "A última versão do Kefir", nexusLink: "A versão NX4 do Nexus",
     nxThis: n => `<strong>Nexus ${n}</strong><small>O zip dele se chamava Nexus-${n}-…</small>`,
     nxFor: (n, a) => `Nexus ${n} (Atmosphère ${a})`,
     noNexus: (a, list) => `Não há Xenosphere para um pack do Nexus com o Atmosphère ${a}.` + (list ? ` Há um para ${list}: atualize o Nexus com ${NXREL}o instalador dele</a> e volte aqui.` : ""),
@@ -1349,6 +1370,11 @@ function renderFound() {
 }
 
 let parseMmcFromLine = false;
+// Packs that come with Xenosphere: Kefir 943 (Atmosphère 1.12.3) and Nexus NX4's Xenosphere editions (1.12.2).
+const PACKS = {
+  kefir: { name: "Kefir", fw: "23.6.0", url: "https://github.com/rashevskyv/kefir/releases/latest" },
+  nexus: { name: "Nexus", fw: "23.5.0", url: "https://github.com/TR4UNEXUS/Nexus-USB-HATS/releases/tag/vNX4" },
+};
 const QUESTIONS = ["pack", "nx", "hoc", "tin", "e40", "mmc", "boot"];
 // The Nexus release a release's Nexus zips are for (the newest, if there are several).
 const nexusOf = r => (r && r.builds.filter(b => b.nexus).map(b => b.nexus).sort((a, b) => parseInt(b.slice(2)) - parseInt(a.slice(2)))[0]) || "";
@@ -1361,13 +1387,8 @@ function flow(guess = false) {
   f.push("pack");
   // guess: for counting the questions before they are answered, the usual path (no UltraNX).
   const pack = st.pack || (guess ? "official" : "");
-  if (pack === "nexus") {
-    // Nexus boots from Hekate, and its kernel already has the Tinfoil change: only its release and HOC matter.
-    const nx = nexusOf(r);
-    if (nx) {
-      f.push("nx");
-      if ((st.nx === "match" || (guess && !st.nx)) && r.builds.some(b => b.nexus === nx && b.hoc)) f.push("hoc");
-    }
+  // Packs with Xenosphere built in: their own release, not a zip from here.
+  if (PACKS[pack]) {
     f.push("review", "result");
     return f;
   }
@@ -1391,7 +1412,7 @@ const firstUnanswered = f => f.find(x => QUESTIONS.includes(x) && !st[x]);
 
 // The zip for these answers, why, and what to say when the exact one does not exist.
 function pick(r) {
-  if (st.pack === "nexus") return pickNexus(r);
+  if (PACKS[st.pack]) return { b: null, pack: PACKS[st.pack], key: st.pack };
   const ultra = st.pack === "ultra";
   const e40 = st.mmc === "E" && (ultra || (st.e40 === "yes" && !(st.fw && cmp(st.fw, "23.0.0") >= 0)));
   const want = { hoc: !ultra && st.hoc === "yes", tin: !ultra && st.tin === "yes", e40 };
@@ -1581,6 +1602,17 @@ async function checkFile(file) {
 
 function renderResult(r, p) {
   const b = p.b;
+  if (p.pack) {
+    const k = p.pack, fwNote = st.fw && cmp(st.fw, k.fw) > 0 ? `<p class="notice">${m("packFw", esc(k.name), esc(k.fw), esc(st.fw))}</p>` : "";
+    $("result").innerHTML = `<div class="card">
+    <div class="title">${m("packTitle", esc(k.name))}</div>
+    <ul class="why"><li>${m(p.key + "Text")}</li></ul>
+    ${fwNote}
+    <div class="downloads"><a class="dl main" href="${esc(k.url)}"><span><span class="what">${m(p.key + "Link")}</span></span></a></div>
+    <p class="notice">${m("packDont", esc(k.name))}</p>
+  </div>`;
+    return;
+  }
   if (!b) {
     $("result").innerHTML = p.notes.map(notice).join("");
     return;

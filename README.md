@@ -31,6 +31,14 @@ or without Horizon-OC's overclocking loader.
 4. Setting up Vista? Its [setup guide](https://aks796.github.io/vista/) goes on
    from here.
 
+**On Kefir or Nexus USB HATS?** They come with Xenosphere built in, so don't
+install a zip from here over them: it would replace their own `package3`.
+
+| Pack | With Xenosphere | Firmware |
+| --- | --- | --- |
+| [Kefir](https://github.com/rashevskyv/kefir/releases/latest) | 943 and newer | up to 23.6.0 |
+| [Nexus USB HATS](https://github.com/TR4UNEXUS/Nexus-USB-HATS/releases/tag/vNX4) | NX4, its two Xenosphere editions (start Vista from Hekate › Launch › CFW (emuMMC)) | up to 23.5.0 |
+
 ## Which one do I need?
 
 [**aks796.github.io/xenosphere**](https://aks796.github.io/xenosphere/) finds
@@ -169,8 +177,11 @@ to the stock clock limits.
 
 ### Nexus USB HATS
 
-[Nexus USB HATS](https://github.com/TR4UNEXUS/Nexus-USB-HATS) ships its own
-build of Atmosphère 1.12.2. Its `package3` carries its USB support (its own
+Since NX4, [Nexus USB HATS](https://github.com/TR4UNEXUS/Nexus-USB-HATS) has
+two editions with Xenosphere built in: use one of those. The `-nexus-nx3` zips
+below are for Nexus NX3 only.
+
+Nexus ships its own build of Atmosphère 1.12.2. Its `package3` carries its USB support (its own
 content manager, service manager and USB service), so a Xenosphere `package3`
 would take that away. Nexus also starts games and homebrew through a second
 Loader of its own, `nexus-loader.kip`, and that is the one Vista goes through.
