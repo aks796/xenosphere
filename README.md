@@ -128,9 +128,9 @@ Each release has some of these zips:
 | Change | For | Releases |
 | --- | --- | --- |
 | Vita layout: the guest window 0x80000000-0xBFFFFFFF free, a 1664 MiB heap, physical memory in the alias region, code not slid | 32-bit programs whose NPDM name starts with `vita32` (Vista) | all |
-| 3DS layout: code at 0x40000000, 0x00100000-0x3FFFFFFF free for 3DS memory | 32-bit programs named `ctr32*` (the 3DS port) | all |
+| 3DS layout: 0x00100000-0x3FFFFFFF free for 3DS memory, 768 MiB code/stack (0x40000000-0x6FFFFFFF), 768 MiB heap (0x70000000-0x9FFFFFFF), 1.5 GiB alias region (0xA0000000-0xFFFFFFFF) | 32-bit programs named `ctr32*` (Spectra / the 3DS port) | all |
 | Big 32-bit heap: Vista's layout without a guest window, so the heap runs 0x18000000-0xC0000000 (2688 MiB) | 32-bit programs named `big32*` (android32 ports built with `PORT_BIG_HEAP=1`) | all |
-| Autorun's low window (its `low-window.patch`, without its higher thread limit, see below) | Autorun's 39-bit program 0548EABB35576000 | 1.12.x |
+| Autorun's low window (its `low-window.patch`, without its higher thread limit, see below) | 39-bit programs named `low39*` or 0548EABB35576000 | 1.12.x |
 | 40 MB of extra system memory on emuMMC on every firmware | the whole console, on emuMMC only | `-40mb` zips |
 
 Autorun's patch is written for 1.12.1 and Autorun supports only 1.12.x, so the

@@ -1,0 +1,64 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: NaGaa95 <38852591+NaGaa95@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 03:00:00 +0100
+Subject: [PATCH] kern, ldr: opt into 39-bit low window via low39* process name
+
+Allow any 39-bit process whose NPDM name starts with "low39" (e.g.
+"low39hbl") to opt into the 39-bit low-window layout alongside the
+existing 0548EABB35576000 program ID, matching the vita32/ctr32/big32
+name-prefix convention. Retail games and all other homebrew are
+unaffected.
+---
+ libraries/libmesosphere/source/kern_k_process.cpp   | 2 +-
+ .../libvapours/include/vapours/svc/svc_memory_map.hpp | 9 +++++++--
+ stratosphere/loader/source/ldr_process_creation.cpp | 2 +-
+ 3 files changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/libraries/libmesosphere/source/kern_k_process.cpp b/libraries/libmesosphere/source/kern_k_process.cpp
+index 8dfa7fef..a2c7c8e1 100644
+--- a/libraries/libmesosphere/source/kern_k_process.cpp
++++ b/libraries/libmesosphere/source/kern_k_process.cpp
+@@ -423,7 +423,7 @@ namespace ams::kern {
+         /* Setup page table. */
+         {
+             const bool from_back = (params.flags & ams::svc::CreateProcessParameterFlag_EnableAslr) == 0;
+-            R_TRY(m_page_table.Initialize(static_cast<ams::svc::CreateProcessParameterFlag>(GetPageTableFlags(params)), from_back, pool, params.code_address, code_size, m_system_resource, res_limit, this->GetSlabIndex(), ams::svc::HasAutorunLowWindow(params.program_id)));
++            R_TRY(m_page_table.Initialize(static_cast<ams::svc::CreateProcessParameterFlag>(GetPageTableFlags(params)), from_back, pool, params.code_address, code_size, m_system_resource, res_limit, this->GetSlabIndex(), ams::svc::HasAutorunLowWindow(params.program_id, params.name)));
+         }
+         ON_RESULT_FAILURE_2 { m_page_table.Finalize(); };
+ 
+diff --git a/libraries/libvapours/include/vapours/svc/svc_memory_map.hpp b/libraries/libvapours/include/vapours/svc/svc_memory_map.hpp
+index 78b9c4a0..c2b3a910 100644
+--- a/libraries/libvapours/include/vapours/svc/svc_memory_map.hpp
++++ b/libraries/libvapours/include/vapours/svc/svc_memory_map.hpp
+@@ -114,8 +114,13 @@ namespace ams::svc {
+     constexpr inline uintptr_t AddressMap42End   = AddressMemoryRegion42Size;
+     constexpr inline size_t    AddressMap42Size  = AddressMap42End - AddressMap42Start;
+ 
+-    constexpr inline bool HasAutorunLowWindow(u64 program_id) {
+-        return program_id == UINT64_C(0x0548EABB35576000);
++    constexpr inline bool HasAutorunLowWindow(u64 program_id, const char *name = nullptr) {
++        if (program_id == UINT64_C(0x0548EABB35576000)) {
++            return true;
++        }
++        return name != nullptr &&
++               name[0] == 'l' && name[1] == 'o' && name[2] == 'w' &&
++               name[3] == '3' && name[4] == '9';
+     }
+ 
+     constexpr inline u64 AutorunNativeAddressStart = UINT64_C(0x100000000);
+diff --git a/stratosphere/loader/source/ldr_process_creation.cpp b/stratosphere/loader/source/ldr_process_creation.cpp
+index 6ab7513..9f3d14a 100644
+--- a/stratosphere/loader/source/ldr_process_creation.cpp
++++ b/stratosphere/loader/source/ldr_process_creation.cpp
+@@ -605,7 +605,7 @@ namespace ams::ldr {
+                     case svc::CreateProcessParameterFlag_AddressSpace64Bit39:
+                         aslr_start = svc::AddressMap39Start;
+                         aslr_size  = svc::AddressMap39Size;
+-                        if (svc::HasAutorunLowWindow(out_param->program_id)) {
++                        if (svc::HasAutorunLowWindow(out_param->program_id, out_param->name)) {
+                             aslr_start = svc::AutorunNativeAddressStart;
+                             aslr_size  = svc::AddressMap39End - aslr_start;
+                         }
+-- 
+2.55.0
